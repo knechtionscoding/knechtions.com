@@ -26,15 +26,21 @@ module.exports = {
         },
       },
     },
-    {
-      resolve: `gatsby-plugin-google-gtag`,
-      options: {
-        trackingIds: [process.env.GA_MEASUREMENT_ID], // your G-XXXXXXXXXX
-        pluginConfig: {
-          head: true,        // put the tag in <head>
-          respectDNT: true,  // honor Do Not Track
-        },
-      },
-    },
+    // Only load analytics when a measurement ID is set (Production only), so
+    // preview and local builds don't fail or send hits to the live property.
+    ...(process.env.GA_MEASUREMENT_ID
+      ? [
+          {
+            resolve: `gatsby-plugin-google-gtag`,
+            options: {
+              trackingIds: [process.env.GA_MEASUREMENT_ID], // your G-XXXXXXXXXX
+              pluginConfig: {
+                head: true, // put the tag in <head>
+                respectDNT: true, // honor Do Not Track
+              },
+            },
+          },
+        ]
+      : []),
   ],
 };
