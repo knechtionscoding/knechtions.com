@@ -1,7 +1,48 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "group:gatsbyMonorepo"
+    "config:best-practices",
+    ":maintainLockFilesWeekly",
+    "schedule:weekly"
+  ],
+  "rangeStrategy": "bump",
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Gatsby 5 declares engines.node <26. Hold Node until Gatsby allows the next major; .nvmrc and engines move together.",
+      "matchDepNames": ["node"],
+      "groupName": "Node.js",
+      "allowedVersions": "<26"
+    },
+    {
+      "description": "Bun (packageManager and engines) changes the lockfile format and the Cloudflare Pages build: a person merges it.",
+      "matchDepNames": ["bun"],
+      "groupName": "Bun",
+      "automerge": false
+    },
+    {
+      "description": "Non-major dependency updates merge on their own once the Cloudflare Pages preview build passes.",
+      "matchDepTypes": ["dependencies", "devDependencies"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
+    },
+    {
+      "description": "Weekly lockfile refresh of transitive dependencies, same gate.",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "automerge": true
+    },
+    {
+      "description": "Dev container image and features never affect the deployed site.",
+      "matchManagers": ["devcontainer"],
+      "groupName": "dev container",
+      "automerge": true
+    },
+    {
+      "description": "Gatsby and React majors change how the site renders: open them, label them, look at the preview.",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"],
+      "automerge": false
+    }
   ]
 }
