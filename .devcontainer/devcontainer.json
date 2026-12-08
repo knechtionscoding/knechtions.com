@@ -1,0 +1,55 @@
+{
+  "name": "knechtions.com",
+  // Node 24 to match .nvmrc. The image ships nvm, and post-create.sh installs
+  // whatever .nvmrc says, so .nvmrc stays the one place the version lives.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+
+  // gatsby build is memory hungry; this picks a 4-core / 16 GB Codespace.
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+
+  // Installs Bun at the version in package.json "packageManager", then bun install.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "forwardPorts": [8000, 9000],
+  "portsAttributes": {
+    "8000": { "label": "gatsby develop", "onAutoForward": "openPreview" },
+    "9000": { "label": "gatsby serve (production build)", "onAutoForward": "notify" }
+  },
+
+  "containerEnv": {
+    "GATSBY_TELEMETRY_DISABLED": "1"
+  },
+
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": [
+        "oven.bun-vscode",
+        "DavidAnson.vscode-markdownlint",
+        "streetsidesoftware.code-spell-checker",
+        "GitHub.vscode-pull-request-github",
+        "anthropic.claude-code"
+      ],
+      // .vscode/ is gitignored, so shared editor settings live here instead.
+      "settings": {
+        "files.exclude": { ".cache": true, "public": true },
+        "search.exclude": { ".cache": true, "public": true, "bun.lock": true },
+        "[markdown]": {
+          "editor.wordWrap": "on",
+          "editor.quickSuggestions": { "other": false, "comments": false, "strings": false }
+        },
+        "cSpell.words": ["Knechtions", "Gatsby", "Kelos", "Renovate", "Codespaces"]
+      }
+    }
+  }
+}
