@@ -23,7 +23,7 @@ The look comes from the [Portfolio Minimal Theme](https://github.com/konstantinm
 bun install
 bun run dev      # http://localhost:8000
 bun run build    # builds into public/
-bun run preview  # serves the build
+bun run preview  # serves the build on http://localhost:9000
 ```
 
 ## Writing

@@ -7,8 +7,8 @@
     "dev": "astro dev",
     "develop": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "serve": "astro preview",
+    "preview": "astro preview --port 9000",
+    "serve": "astro preview --port 9000",
     "clean": "rm -rf public .astro"
   },
   "engines": {
