@@ -1,0 +1,10 @@
+---
+import classes from "../styles/modules/Button.module.css";
+interface Props { label: string; url?: string; external?: boolean; [key: string]: unknown }
+const { label, url, external = false, ...rest } = Astro.props;
+---
+{url ? (
+  <a class={classes.Button} href={url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} aria-label={external ? "External Link" : undefined} {...rest}>{label}</a>
+) : (
+  <button class={classes.Button} type="button" {...rest}>{label}</button>
+)}

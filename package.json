@@ -4,26 +4,29 @@
   "description": "Homepage for Knechtions Consulting",
   "packageManager": "bun@1.1.38",
   "scripts": {
-    "clean": "gatsby clean",
-    "develop": "gatsby develop",
-    "dev": "gatsby develop",
-    "build": "gatsby build",
-    "serve": "gatsby serve"
+    "dev": "astro dev",
+    "develop": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "serve": "astro preview",
+    "clean": "rm -rf public .astro"
   },
   "engines": {
     "node": ">=24.0.0 <25",
     "bun": ">=1.1.0"
   },
   "dependencies": {
-    "gatsby": "^5.0.1",
-    "gatsby-plugin-google-gtag": "^5.16.0",
-    "gatsby-theme-portfolio-minimal": "4.6.5",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/fira-code": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
+    "astro": "^7.4.14",
+    "normalize.css": "^8.0.1",
+    "reading-time": "^1.5.0",
+    "unist-util-visit": "^5.2.0"
   },
   "author": "Hans Knecht <contact@hans-knecht.com>",
   "license": "",
-  "starter-name": "gatsby-starter-portfolio-minimal-theme",
   "homepage": "https://knechtions.com",
   "repository": {
     "type": "git",
@@ -32,5 +35,6 @@
   "bugs": {
     "url": "https://github.com/knechtionscoding/knechtions.com/issues"
   },
-  "keywords": []
+  "keywords": [],
+  "type": "module"
 }

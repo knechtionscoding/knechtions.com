@@ -1,0 +1,13 @@
+---
+import classes from "../styles/modules/Newsletter.module.css";
+---
+<form action="https://buttondown.com/api/emails/embed-subscribe/knechtions" method="post" class={classes.Form}>
+  <label for="bd-email" class={classes.Label}>Enter your email</label>
+  <div class={classes.InputRow}>
+    <input type="email" name="email" id="bd-email" placeholder="you@example.com" class={classes.Input} required />
+    <button type="submit" class={classes.Button}>Subscribe</button>
+  </div>
+  <p class={classes.PoweredBy}>
+    <a href="https://buttondown.com/refer/knechtions" target="_blank" rel="noopener noreferrer">Powered by Buttondown.</a>
+  </p>
+</form>

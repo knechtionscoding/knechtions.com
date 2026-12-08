@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/sections/Hero.astro";
+import Articles from "../components/sections/Articles.astro";
+import About from "../components/sections/About.astro";
+import Interests from "../components/sections/Interests.astro";
+import Projects from "../components/sections/Projects.astro";
+import Newsletter from "../components/sections/Newsletter.astro";
+import Contact from "../components/sections/Contact.astro";
+---
+<BaseLayout title="Knechtions Consulting" splash>
+  <Hero sectionId="hero" />
+  <Articles sectionId="articles" heading="Latest Articles" />
+  <About sectionId="about" heading="About Knechtions Consulting" />
+  <Interests sectionId="details" heading="Details" />
+  <Projects sectionId="best-practices" heading="Best Practices and Templates" />
+  <Newsletter sectionId="newsletter" heading="Stay in the Loop" />
+  <Contact sectionId="github" heading="Issues?" />
+</BaseLayout>

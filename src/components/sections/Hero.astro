@@ -1,0 +1,36 @@
+---
+import { Image } from "astro:assets";
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import SocialProfiles from "../SocialProfiles.astro";
+import { contentImage, hero } from "../../lib/site";
+import classes from "../../styles/modules/HeroSection.module.css";
+interface Props { sectionId: string }
+const photo = contentImage(hero.heroPhoto?.src);
+const hand = contentImage(hero.image?.src);
+---
+<Animate type="fadeUp" delay={400}>
+  <Section anchor={Astro.props.sectionId} class={classes.HeroContainer}>
+    {photo && (
+      <div class={classes.heroImageCont}>
+        <Image src={photo} widths={[320, 640]} sizes="320px" alt={hero.heroPhoto.alt || "Profile Image"} class={classes.heroImage} loading="eager" />
+      </div>
+    )}
+    <div class={classes.Hero}>
+      <div class={classes.Intro}>
+        {hero.intro && <span class={classes.ImagePrefix}>{hero.intro}</span>}
+        {hand && (
+          <Animate class={classes.Image} type="waving-hand" duration={2500} count={3}>
+            <Image src={hand} width={48} height={48} densities={[1, 2]} alt={hero.image.alt || "Intro Image"} loading="eager" />
+          </Animate>
+        )}
+      </div>
+      <h1 class={classes.Title}>{hero.title}</h1>
+      <h2 class={classes.Subtitle}>{hero.subtitle.prefix}<u>{hero.subtitle.highlight}</u>{hero.subtitle.suffix}</h2>
+      <p>{hero.description}</p>
+      <Animate type="fadeLeft" delay={600}>
+        {hero.socialProfiles && <SocialProfiles from={hero.socialProfiles.from} showIcon={hero.socialProfiles.showIcons} />}
+      </Animate>
+    </div>
+  </Section>
+</Animate>

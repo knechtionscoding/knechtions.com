@@ -1,0 +1,9 @@
+---
+import classes from "../styles/modules/Logo.module.css";
+import { siteConfiguration } from "../lib/site";
+interface Props { fontSize?: string; class?: string }
+const { fontSize = "2rem", class: className } = Astro.props;
+---
+<div class:list={[classes.Logo, className]} aria-roledescription="logo" style={`font-size: ${fontSize}`}>
+  {siteConfiguration.logo.text}
+</div>

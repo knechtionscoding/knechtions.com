@@ -1,0 +1,11 @@
+---
+import classes from "../styles/modules/Section.module.css";
+interface Props { anchor: string; heading?: string; class?: string }
+const { anchor, heading, class: className } = Astro.props;
+---
+<section id={anchor} class={classes.Section}>
+  <div class:list={[className, classes.ContentWrapper]}>
+    {heading && <h3 class={classes.Heading}>{heading}</h3>}
+    <slot />
+  </div>
+</section>
