@@ -11,7 +11,7 @@ The look comes from the [Portfolio Minimal Theme](https://github.com/konstantinm
 #### Required
 
 - Bun (1.1+)
-- Node.js (24+)
+- Node.js (the version in `.nvmrc`)
 
 #### Recommended
 

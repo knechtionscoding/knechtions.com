@@ -9,7 +9,7 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
-      "description": "Node: .nvmrc and engines move together in one PR.",
+      "description": "Node: .nvmrc, package.json engines and the dev container image (rule below) move together in one PR.",
       "matchDepNames": ["node"],
       "groupName": "Node.js"
     },
@@ -36,6 +36,19 @@
       "matchManagers": ["devcontainer"],
       "groupName": "dev container",
       "automerge": true
+    },
+    {
+      "description": "The dev container image tag 1-<node>-bookworm carries the Node major: read it as the version, even (LTS) majors only, so only tags that exist are proposed.",
+      "matchDepNames": ["mcr.microsoft.com/devcontainers/javascript-node"],
+      "versioning": "regex:^1-(?<major>\\d+)-bookworm$",
+      "allowedVersions": "/^1-\\d*[02468]-bookworm$/"
+    },
+    {
+      "description": "A new Node major in the dev container image ships in the same Node.js PR as .nvmrc and engines, reviewed by a person.",
+      "matchDepNames": ["mcr.microsoft.com/devcontainers/javascript-node"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Node.js",
+      "automerge": false
     },
     {
       "description": "Gatsby and React majors change how the site renders: open them, label them, look at the preview.",

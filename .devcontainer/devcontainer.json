@@ -1,7 +1,8 @@
 {
   "name": "knechtions.com",
-  // Node 24 to match .nvmrc. The image ships nvm, and post-create.sh installs
-  // whatever .nvmrc says, so .nvmrc stays the one place the version lives.
+  // The image's Node major matches .nvmrc; Renovate moves both in one PR. The image
+  // ships nvm and post-create.sh installs whatever .nvmrc says, so the Codespace
+  // runs the right Node even before a new image tag exists.
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
 
   "features": {
