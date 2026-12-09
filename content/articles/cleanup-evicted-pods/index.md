@@ -1,6 +1,6 @@
 ---
 title: "Cleaning Up Evicted Pods Automatically"
-description: "Ensuring Evicted pods don't hang around for ever"
+description: "Ensuring Evicted pods don't hang around forever"
 date: "2026-02-11"
 categories:
     - "Tutorial"
@@ -15,10 +15,11 @@ keywords:
 ## Introduction
 
 I recently was asked to help with a kubernetes (K8s) cluster that was seeing a lot of degraded pods. In a k8s cluster pods can be evicted for a [variety of reasons](https://kubernetes.io/docs/concepts/scheduling-eviction/#pod-disruption):
-    - When limits aren't applied the pod can be evicted for using more resources than the pod has requested (ephemeral-storage, memory, cpu) AND the node running low on the resources.
-    - [Pre-emption because of priority class](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
 
-In this case the pods were evicted because they were using ephemeral-storage without declaring it. Besides solving the underling problems in the cluster (pods being swapped to PVCs or to declare ephemeral storage usage respectively) there was a further devex experience of these pods hanging around in the cluster as objects and cluttering up GitOps tools (in this case [ArgoCD](https://argo-cd.readthedocs.io/en/stable/)). The developers wanted to be able to troubleshoot actual issues rather than a pod being kicked out for intended reasons. Leaving the evicted pods around meant that wasn't obvious what, if anything, was actually broken.
+- When limits aren't applied the pod can be evicted for using more resources than the pod has requested (ephemeral-storage, memory, cpu) AND the node running low on the resources.
+- [Pre-emption because of priority class](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
+
+In this case the pods were evicted because they were using ephemeral-storage without declaring it. Besides solving the underlying problems in the cluster (pods being swapped to PVCs or to declare ephemeral storage usage respectively) there was a further developer experience problem of these pods hanging around in the cluster as objects and cluttering up GitOps tools (in this case [ArgoCD](https://argo-cd.readthedocs.io/en/stable/)). The developers wanted to be able to troubleshoot actual issues rather than a pod being kicked out for intended reasons. Leaving the evicted pods around meant it wasn't obvious what, if anything, was actually broken.
 
 ## Technical Solve
 
@@ -146,4 +147,4 @@ kubectl get pods -n prod \
   done
 ```
 
-Difficult? No, but ease of use for the developers to focus on actual issues and prevent unnecessary noise in the UI or the CLI for the developers.
+Difficult? No. But it lets developers focus on actual issues instead of unnecessary noise in the UI or the CLI.

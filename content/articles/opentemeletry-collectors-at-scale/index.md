@@ -15,9 +15,9 @@ keywords:
 
 ## Introduction
 
-The goal of observability is to separate the signal from the noise. Two things are true about any distributed system: some or all of it is running in a degraded state at any given moment and any collected data from the system contains noise. Most of the time, the noise represents normal and happy path events. Ideally, this type of noise is the vast majority of the observability data produced as it should represent the majority of interactions in and with the system. However, we need to filter out the (normal and happy path?)noise to get to the signal in order to see what and how things are broken and what someone can do about it.
+The goal of observability is to separate the signal from the noise. Two things are true about any distributed system: some or all of it is running in a degraded state at any given moment and any collected data from the system contains noise. Most of the time, the noise represents normal and happy path events. Ideally, this type of noise is the vast majority of the observability data produced as it should represent the majority of interactions in and with the system. However, we need to filter out the noise to get to the signal in order to see what and how things are broken and what someone can do about it.
 
-Collecting observability data at any scale is fundamentally a data pipeline. The observability pipeline, frequently, represents one of the largest data pipelines that a company has and it is also one of the most critical. Engineering time is , with few exceptions, the most expensive part of maintaining systems. As such, getting the data pipeline correct from the beginning is critical to having a system that can scale without linear growth of engineers supporting it.
+Collecting observability data at any scale is fundamentally a data pipeline. The observability pipeline, frequently, represents one of the largest data pipelines that a company has and it is also one of the most critical. Engineering time is, with few exceptions, the most expensive part of maintaining systems. As such, getting the data pipeline correct from the beginning is critical to having a system that can scale without linear growth of engineers supporting it.
 
 Open Telemetry (OTEL) represents an open standard for the collection of metrics, traces, logs, and other telemetry data; it also represents the ability to fundamentally control your entire observability pipeline without vendor lock-in. It works on a client → server architecture where you install an OTEL SDK or agent that runs alongside your code and uses either automatic and/or manual instrumentation to ship your data to a server to store for correlation and searching.
 
@@ -31,7 +31,7 @@ The following represents learnings from running OTEL for the last ~5 years in en
 
 ## Architecture
 
-As previously described a traditional APM/Observability stack would look something like:
+A traditional APM/Observability stack looks something like:
 
 ![Basic APM Server diagram showing the APM Client shipping directly to the APM Server](../../images/simple-otel-arch.light.png "This is a slightly overly simplistic diagram of the APM client server relationship. There may be a loadbalancer or even multiple servers serving the APM Client")
 
@@ -42,17 +42,17 @@ However, this falls apart in higher throughput environments as it means scaling 
 I've seen a variety of scenarios cause this:
 
 - A service experiences a crash and starts spewing exponentially more logs/traces.
-- A service adds a metric added with massive cardinality impacting cost or storage or query times.
-- Debug mode is left one for a core piece of infrastructure (i.e. Istio/Linkerd)
+- A service adds a metric with massive cardinality impacting cost or storage or query times.
+- Debug mode is left on for a core piece of infrastructure (i.e. Istio/Linkerd)
 
-2. You have to process and ship the data. Storage is rarely the most expensive part of the system. Rather the bandwidth and compute costs are the lionshare of the price which means that any processing that happens on the storage layer happens after all of the bandwidth and compute has been paid for.
+2. You have to process and ship the data. Storage is rarely the most expensive part of the system. Rather the bandwidth and compute costs are the lion's share of the price which means that any processing that happens on the storage layer happens after all of the bandwidth and compute has been paid for.
 
 In order to fully realize the benefits of OTEL, you shouldn't be shipping directly from the SDK to the final storage destination but rather should have at least one (but I'll recommend at least two) layers of OTEL collectors in-between.
 
-![Diagram showing OpenTelemetry SDKs shipping to OTEL collectors in cluster, then shipping to a static set of OTEL collectors that live along side storage and grafana querying the storage](../../images/scaled-otel-collectors.light.png "This is a two tier otel collector setup. If you ran otel collectors on each node of your k8s cluster then you may choose to have a third tier inside the K8s cluster")
+![Diagram showing OpenTelemetry SDKs shipping to OTEL collectors in cluster, then shipping to a static set of OTEL collectors that live alongside storage and grafana querying the storage](../../images/scaled-otel-collectors.light.png "This is a two tier otel collector setup. If you ran otel collectors on each node of your k8s cluster then you may choose to have a third tier inside the K8s cluster")
 
-In this pattern, your client SDKs speak to an initial OTEL Collector. (word other than these) should exist as close to your application/service/client as possible. For API services, you may need to run (noun that works) in the same k8s cluster (or same node or as a sidecar if you want three layers of OTEL), or somewhere publicly accessible for mobile or browser telemetry events. If you are not using K8s to run your services, then running them in the same region/availability zone is the best option. The goal here is to minimize the amount of time and effort it takes for your data to enter the data pipeline and minimize the amount of work that your client side SDK needs to do.
-The initial layer of collectors should then ship to a group collectors with defined DNS names. Doing so allows us to use the built in OTEL loadbalancing to ensure that ALL events that are part of the same event (i.e. spans that are part of the same trace) end up shipped to the same secondary collector. These secondary collectors are where the data pipeline aspect really comes alive. When all of the related parts of an event are on the same collector, OTEL can then effectively apply rules to decide when and whether to sample.
+In this pattern, your client SDKs speak to an initial OTEL Collector. This first layer should exist as close to your application/service/client as possible. For API services, you may need to run these collectors in the same k8s cluster (or same node or as a sidecar if you want three layers of OTEL), or somewhere publicly accessible for mobile or browser telemetry events. If you are not using K8s to run your services, then running them in the same region/availability zone is the best option. The goal here is to minimize the amount of time and effort it takes for your data to enter the data pipeline and minimize the amount of work that your client side SDK needs to do.
+The initial layer of collectors should then ship to a group of collectors with defined DNS names. Doing so allows us to use the built in OTEL loadbalancing to ensure that ALL events that are part of the same event (i.e. spans that are part of the same trace) end up shipped to the same secondary collector. These secondary collectors are where the data pipeline aspect really comes alive. When all of the related parts of an event are on the same collector, OTEL can then effectively apply rules to decide when and whether to sample.
 At this point, you can choose to sample events based on the length of time they took, whether they represent an ERROR event, or even specific paths/or business critical events. The goal here is to separate the signals from the noise, allowing teams and services to self-service what data they need to ultimately aggregate by defining a well-known set of rules for sampling and controlling the data.
 
 ---
@@ -184,7 +184,9 @@ processors:
   # - all spans for a trace must land on the same instance (Tier 1 hashing)
   tail_sampling:
     decision_wait: 5m
-    num_traces: 500000
+    # num_traces must cover every trace buffered during decision_wait:
+    # 300s * 2000 new traces/sec = 600,000, plus headroom
+    num_traces: 750000
     expected_new_traces_per_sec: 2000
 
     policies:
@@ -194,7 +196,7 @@ processors:
         status_code:
           status_codes: [ERROR]
 
-      # 2) Keep traces with any span slower than 5s
+      # 2) Keep traces that take longer than 5s end to end
       - name: keep_slow
         type: latency
         latency:
@@ -219,14 +221,18 @@ processors:
   # - Always keep ERROR logs
   # - Always keep logs for /auth
   # - Keep 10% of the rest (consistent by trace ID when present)
-  filter/logs_keep_important:
-    logs:
-      log_record:
-        - 'IsMatch(severity_text, "^(ERROR|FATAL)$")'
-        - 'attributes["http.route"] == "/auth"'
+  # Mark the important logs with a sampling priority of 100 (always keep)...
+  transform/logs_mark_important:
+    log_statements:
+      - context: log
+        statements:
+          - set(attributes["sampling.priority"], 100) where IsMatch(severity_text, "^(ERROR|FATAL)$")
+          - set(attributes["sampling.priority"], 100) where attributes["http.route"] == "/auth"
 
+  # ...then sample everything else at 10%.
   probabilistic_sampler/logs_10pct:
     sampling_percentage: 10
+    sampling_priority: sampling.priority
     # for logs this can hash by trace ID (if present) or by a chosen attribute
     sampling_hash_seed: 22
 
@@ -265,7 +271,7 @@ service:
 
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource, filter/logs_keep_important, probabilistic_sampler/logs_10pct, batch]
+      processors: [memory_limiter, resource, transform/logs_mark_important, probabilistic_sampler/logs_10pct, batch]
       exporters: [otlphttp/loki]
 
     metrics:
@@ -274,9 +280,9 @@ service:
       exporters: [otlp/prom]
 ```
 
-Let's break down this config. This is where the magic lives. In this case, I've told OTEL to ship every ERROR event, every event that has taken more than 5s to complete, events that happen to touch the path /auth and 10% of all other events. Assuming auth events are 1% of events, ERRORs are 1% of events, and 3% of events take more than 5s to complete we've managed to to shrink the amount of data from 100% → 14.5% (1 + 1 + 3 + 95 * .10).
+Let's break down this config. This is where the magic lives. In this case, I've told OTEL to ship every ERROR event, every event that has taken more than 5s to complete, events that happen to touch the path /auth and 10% of all other events. Assuming auth events are 1% of events, ERRORs are 1% of events, and 3% of events take more than 5s to complete we've managed to shrink the amount of data from 100% → 14.5% (1 + 1 + 3 + 95 * .10).
 
-In this case /auth represents a critical path request, but any path could be used. This (noun that works) has allowed us to separate the signal from the noise. To our engineers and the final destination for our observability data, we've significantly reduced data the backend systems need to parse and store.
+In this case /auth represents a critical path request, but any path could be used. This sampling policy has allowed us to separate the signal from the noise. To our engineers and the final destination for our observability data, we've significantly reduced data the backend systems need to parse and store.
 
 Once the data has arrived to your data store (Tempo, Loki, Elasticsearch, etc.), you should almost certainly do more data processing. For example, perhaps you don't sample prod events at all, you sample all your non-prod.
 
@@ -290,18 +296,18 @@ You can go even further in the resiliency of your data pipeline and utilize a me
 
 There's an [incredibly useful article from OTEL](https://opentelemetry.io/docs/collector/scaling/) on how to scale the collectors and I recommend reading it to understand what metrics you want to observe and what metrics you want an HPA to work on.
 
-If you are using the OTEL Collector chart then there is a [build in HPA](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/templates/hpa.yaml).
+If you are using the OTEL Collector chart then there is a [built-in HPA](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/templates/hpa.yaml).
 
-However, you should be aware that you don't want to autoscale your secondary collectors. Any collectors you add there will change the buckets your data ends up in meaning that all the data isn't available to the collector to use in it's sampling decision. For example, if a trace contains 10 spans, 8 have been shipped to collector A and then you scale out the secondary collectors, the last two (which might be error spans or tipped you over) may get shipped to another collector. Collector A will then choose to drop your trace, Collector B will not, but you'll only have the error spans in the trace and no other data.
+However, you should be aware that you don't want to autoscale your secondary collectors. Any collectors you add there will change the buckets your data ends up in meaning that all the data isn't available to the collector to use in its sampling decision. For example, if a trace contains 10 spans, 8 have been shipped to collector A and then you scale out the secondary collectors, the last two (which might be error spans or tipped you over) may get shipped to another collector. Collector A will then choose to drop your trace, Collector B will not, but you'll only have the error spans in the trace and no other data.
 
 ## Conclusion
 
-Once you enter the OTEL ecosystem it is hard to be persuaded to leave it because of the features it provides. OTEL provides a rich eco system of plugins and collectors that serve a variety of needs. Besdies collecting your standard traces, metrics, logs, you can:
+Once you enter the OTEL ecosystem it is hard to be persuaded to leave it because of the features it provides. OTEL provides a rich ecosystem of plugins and collectors that serve a variety of needs. Besides collecting your standard traces, metrics, logs, you can:
 
 - [Collect K8s Events](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/values.yaml#L70)
 - [Collect EBPF Based Network Information](https://github.com/open-telemetry/opentelemetry-network)
 - [Collect Kubelet Metrics](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/values.yaml#L63)
 
-It's ability to integrate with other tools, by being the defacto standard, means that where you need a lot of extra work to bring together a single pane of glass and see what's happening in your systems, now you don't. Now it is frequently as simple as standing up the collectors and pointing your systems at it.
+Its ability to integrate with other tools, by being the de facto standard, means that where you need a lot of extra work to bring together a single pane of glass and see what's happening in your systems, now you don't. Now it is frequently as simple as standing up the collectors and pointing your systems at it.
 
 Scaling that collection, is harder. Fundamentally, big data sets are hard to both make efficient in searching, storage, and make easy for human consumption. One of the things I learned early on was that you could collect all the data in the world, but if it's the wrong data, or that data isn't describing reality, or there's just too much of it, it's the same or even worse, than having no data.
