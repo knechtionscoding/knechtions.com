@@ -82,3 +82,12 @@ export function pageLink(url: string): string {
 export function isExternal(url: string): boolean {
   return /^(https?:)?\/\//.test(url) || url.startsWith("mailto:");
 }
+
+// Schema.org description of the author, shared by the homepage and articles.
+export const authorSchema = {
+  "@type": "Person",
+  "@id": `${siteMetadata.siteUrl}/#person`,
+  name: siteMetadata.author,
+  url: siteMetadata.siteUrl,
+  sameAs: Object.values(siteMetadata.social).filter((url) => url.startsWith("http")),
+};

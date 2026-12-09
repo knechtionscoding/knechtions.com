@@ -8,7 +8,7 @@ import { pageLink, siteConfiguration } from "../lib/site";
     <a href="/" aria-label="home" data-astro-prefetch><Logo fontSize="1.5rem" class="footer-ink" /></a>
     <div class={classes.Links}>
       {siteConfiguration.navigation.footer.map((link) => (
-        <a href={pageLink(link.url)} aria-label={link.label} class="footer-ink" data-astro-prefetch>{link.label}</a>
+        <a href={pageLink(link.url)} aria-label={link.label} class="footer-ink" data-astro-prefetch={pageLink(link.url).endsWith("/") ? "" : undefined}>{link.label}</a>
       ))}
     </div>
   </div>

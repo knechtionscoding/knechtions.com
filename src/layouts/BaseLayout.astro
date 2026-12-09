@@ -24,10 +24,18 @@ interface Props {
   description?: string;
   noIndex?: boolean;
   splash?: boolean;
+  // Set on article pages: shared as og:type "article" with its date and tags.
+  article?: { publishedTime: Date; tags: string[] };
+  // Schema.org data for search engines, rendered as JSON-LD.
+  structuredData?: Record<string, unknown>;
 }
-const { title, useTitleTemplate = false, description = siteMetadata.description, noIndex = false, splash = false } = Astro.props;
+const { title, useTitleTemplate = false, description = siteMetadata.description, noIndex = false, splash = false, article, structuredData } = Astro.props;
 const fullTitle = useTitleTemplate ? siteMetadata.titleTemplate.replace("%s", title) : title;
 const url = new URL(Astro.url.pathname, siteMetadata.siteUrl).href;
+const shareImage = siteMetadata.shareImage;
+const shareImageUrl = new URL(shareImage.src, siteMetadata.siteUrl).href;
+// "<" escaped so text in the data can never close the <script> element.
+const jsonLd = structuredData && JSON.stringify({ "@context": "https://schema.org", ...structuredData }).replace(/</g, "\\u003c");
 const icon32 = await getImage({ src: favicon, width: 32, height: 32, format: "png" });
 const appleIcon = await getImage({ src: favicon, width: 180, height: 180, format: "png" });
 const { useDarkModeAsDefault, useDarkModeBasedOnUsersPreference } = siteConfiguration.featureToggles;
@@ -38,17 +46,32 @@ const { useDarkModeAsDefault, useDarkModeBasedOnUsersPreference } = siteConfigur
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    {noIndex && <meta name="robots" content="noindex" />}
+    {noIndex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
-    <meta property="og:site_name" content={title} />
+    <meta property="og:site_name" content={siteMetadata.siteName} />
     <meta property="og:url" content={url} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="twitter:card" content="summary" />
-    <meta property="twitter:creator" content={siteMetadata.author} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:width" content={String(shareImage.width)} />
+    <meta property="og:image:height" content={String(shareImage.height)} />
+    <meta property="og:image:alt" content={shareImage.alt} />
+    {article ? (
+      <>
+        <meta property="og:type" content="article" />
+        <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+        <meta property="article:author" content={siteMetadata.author} />
+        {article.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+      </>
+    ) : <meta property="og:type" content="website" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    <meta name="twitter:image:alt" content={shareImage.alt} />
+    <link rel="alternate" type="application/rss+xml" title={`${siteMetadata.siteName} articles`} href={new URL("/rss.xml", siteMetadata.siteUrl).href} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     <link rel="icon" href={icon32.src} type="image/png" />
     <link rel="apple-touch-icon" href={appleIcon.src} />
     <link rel="manifest" href="/manifest.webmanifest" />
