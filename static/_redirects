@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects.
+# The OTel article's slug was misspelled; keep old links and RSS readers working.
+/opentemeletry-collectors-at-scale /opentelemetry-collectors-at-scale/ 301
+/opentemeletry-collectors-at-scale/ /opentelemetry-collectors-at-scale/ 301

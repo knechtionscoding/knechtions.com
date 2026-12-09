@@ -10,11 +10,7 @@
       "label": "Production Engineering"
     },
     {
-      "label": "Cloud and Application Security",
-      "image": {
-        "src": "../../images/medium.png",
-        "alt": ""
-      }
+      "label": "Cloud and Application Security"
     },
     {
       "label": "Observability"
@@ -23,11 +19,7 @@
       "label": "Developer Experience"
     },
     {
-      "label": "Kubernetes Management",
-      "image": {
-        "src": "../../images/gatsby.png",
-        "alt": ""
-      }
+      "label": "Kubernetes Management"
     }
   ],
   "button": {

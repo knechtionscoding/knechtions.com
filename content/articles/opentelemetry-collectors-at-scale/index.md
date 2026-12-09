@@ -1,5 +1,5 @@
 ---
-title: "Open Telemetry Collectors at Scale"
+title: "OpenTelemetry Collectors at Scale"
 description: "Scaling OTEL to billions of events"
 date: "2026-02-11"
 categories:
@@ -19,11 +19,11 @@ The goal of observability is to separate the signal from the noise. Two things a
 
 Collecting observability data at any scale is fundamentally a data pipeline. The observability pipeline, frequently, represents one of the largest data pipelines that a company has and it is also one of the most critical. Engineering time is, with few exceptions, the most expensive part of maintaining systems. As such, getting the data pipeline correct from the beginning is critical to having a system that can scale without linear growth of engineers supporting it.
 
-Open Telemetry (OTEL) represents an open standard for the collection of metrics, traces, logs, and other telemetry data; it also represents the ability to fundamentally control your entire observability pipeline without vendor lock-in. It works on a client → server architecture where you install an OTEL SDK or agent that runs alongside your code and uses either automatic and/or manual instrumentation to ship your data to a server to store for correlation and searching.
+OpenTelemetry (OTEL) represents an open standard for the collection of metrics, traces, logs, and other telemetry data; it also represents the ability to fundamentally control your entire observability pipeline without vendor lock-in. It works on a client → server architecture where you install an OTEL SDK or agent that runs alongside your code and uses either automatic and/or manual instrumentation to ship your data to a server to store for correlation and searching.
 
-A benefit of OTEL is that by using the agent you can ship to any number of compatible backends, including Datadog, NewRelic, HoneyComb, GroundCover, the LGTM (Loki, Grafana, Tempo, Mimir) stack, and many more. This allows you to control how, where, and how much of your observability data ends up in a specific location thus giving us knobs to turn to make the data valuable and scalable.
+A benefit of OTEL is that by using the agent you can ship to any number of compatible backends, including Datadog, New Relic, Honeycomb, groundcover, the LGTM (Loki, Grafana, Tempo, Mimir) stack, and many more. This allows you to control how, where, and how much of your observability data ends up in a specific location thus giving us knobs to turn to make the data valuable and scalable.
 
-Another benefit is the long list of tools that directly integrate or come with OTEL support built in. From container orchestrators like Kubernetes (k8s), to a variety of service meshes and networking tools (Istio, Linkerd, Cilium, Traefik, Istio Gateway), GitOps tools (ArgoCD, Flux), and CI tooling (Github Actions, Buildkite, etc.), you can stitch together information about what is running in a variety of places.
+Another benefit is the long list of tools that directly integrate or come with OTEL support built in. From container orchestrators like Kubernetes (k8s), to a variety of service meshes and networking tools (Istio, Linkerd, Cilium, Traefik, Istio Gateway), GitOps tools (ArgoCD, Flux), and CI tooling (GitHub Actions, Buildkite, etc.), you can stitch together information about what is running in a variety of places.
 
 The following represents learnings from running OTEL for the last ~5 years in environments dealing with up to ~1 Billion events per hour and ~10 TB of data collected on a rolling basis. I'd love to hear how and where you've seen different architectures work for you!
 

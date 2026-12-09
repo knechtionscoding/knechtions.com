@@ -48,3 +48,8 @@
         flex-direction: row;
     }
 }
+
+.CookieConsent a {
+    color: inherit;
+    text-decoration: underline;
+}

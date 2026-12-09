@@ -2,7 +2,7 @@ Knechtions Consulting is a boutique firm specializing in Platform, Cloud, and Si
 
 We have a proven track record delivering Cloud and Site Reliability Engineering for clients in a variety of industries (FinTech, Satellite Imagery, Data Science, Staffing, Design and Development, etc.)
 
-Able to advise and deliver on:
+We advise and deliver on:
 
 - Cloud and Application Security
 - Site Reliability Engineering

@@ -4,7 +4,7 @@
       "visible": true,
       "category": "Cloud Engineering",
       "title": "Example Infrastructure Report",
-      "description": "Example Client Deliverable for a Cloud Infrastructure Report. This report represents a comprehensive assessment of the AWS and EKS infrastructure, Github Configuration, and CI/CD practices.",
+      "description": "Example Client Deliverable for a Cloud Infrastructure Report. This report represents a comprehensive assessment of the AWS and EKS infrastructure, GitHub Configuration, and CI/CD practices.",
       "tags": [
         "Cloud Engineering",
         "Best Practices"
@@ -35,8 +35,8 @@
     {
       "visible": true,
       "category": "Developer Experience",
-      "title": "Github Template with Github Best Practices",
-      "description": "For developers who want to start a new project with best practices in mind. This template includes a README with a project overview, a CONTRIBUTING.md file, and a CODE_OF_CONDUCT.md file. It also includes tool integrations like Renovate, Github Actions with CI/CD pipelines, and other code scanning tools.",
+      "title": "GitHub Template with GitHub Best Practices",
+      "description": "For developers who want to start a new project with best practices in mind. This template includes a README with a project overview, a CONTRIBUTING.md file, and a CODE_OF_CONDUCT.md file. It also includes tool integrations like Renovate, GitHub Actions with CI/CD pipelines, and other code scanning tools.",
       "tags": [
         "Best Practices",
         "Developer Experience",
@@ -52,7 +52,7 @@
   ],
   "button": {
     "visible": true,
-    "label": "Visit on Github",
-    "url": "https://github.com/knechtionscoding/knechtions.com"
+    "label": "Visit on GitHub",
+    "url": "https://github.com/knechtionscoding"
   }
 }
