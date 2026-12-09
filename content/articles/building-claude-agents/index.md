@@ -1,6 +1,6 @@
 ---
 title: "Building an Internal Agentic Platform"
-description: "How we built Claude Agents, but for our own company"
+description: "How we built our own background agent platform, like Claude Managed Agents but for our own company"
 date: "2026-04-26"
 categories:
     - "Tutorial"
@@ -42,9 +42,9 @@ So we set out to evaluate the landscape. We found a variety of tools. And most o
 
 Both of these allowed us to run our agents from a variety of places, provide the required context, and self host the infrastructure.
 
-KAgent is the more popular tool, we gave it a shot first, and it is very powerful. Except it was purpose built for running agents against k8s. Which meant out of the box it had lots of cool tools for Platform Engineers, but doesn't really work for our more general use case.
+Kagent is the more popular tool, we gave it a shot first, and it is very powerful. Except it was purpose built for running agents against k8s. Which meant out of the box it had lots of cool tools for Platform Engineers, but doesn't really work for our more general use case.
 
-We wanted anyone at Anomalo to interact with our platform from Slack, Linear, Github, or on a cron basis (eventually web)-- be able to kick off an agent to solve a task for them. This could be something as simple as a PR review agent (simple in scope, not in implementation), or something like a product questions bot that automatically answered questions about the product to Sales and other engineers, to something really complex like providing customized digests to employees about what they cared about. Kagent didn't fulfill our goals there. We pivoted rather quickly to Kelos.
+We wanted anyone at Anomalo to interact with our platform from Slack, Linear, GitHub, or on a cron basis (eventually web)-- be able to kick off an agent to solve a task for them. This could be something as simple as a PR review agent (simple in scope, not in implementation), or something like a product questions bot that automatically answered questions about the product to Sales and other engineers, to something really complex like providing customized digests to employees about what they cared about. Kagent didn't fulfill our goals there. We pivoted rather quickly to Kelos.
 
 Kelos was interesting because it gave us the primitives to separate both tasks, agentconfigs, and workspaces, was opensource, was accepting of new contributions very quickly, and interestingly, used itself for self-development. Under the hood Kelos uses Kubernetes jobs and cronjobs to run the tasks, which means we got to use our existing observability stack and our GitOps stack. Because it allows for referencing workspaces we can provide the git repo and configuration for agents easily. We can share the underlying agent config to make generic and specific agents. And the prompt interpolation and templating makes it really convenient for engineers and non-engineers to interact with. We got it installed and running very quickly and then started work on improving the rough edges of a bleeding edge piece in infrastructure.
 
@@ -52,7 +52,7 @@ Kelos was interesting because it gave us the primitives to separate both tasks, 
 
 ## Implementation
 
-Kelos was originally built specifically for Github PRs and built on a polling method. It worked fine for smaller projects, but we needed webhook support. So we got to work. We forked the repo, added webhook support, and got it merged to upstream. We also needed support for other webhooks sources besides Github. So we added Linear and generic webhooks. We needed support for Slack (that contribution is currently pending final review upstream, but is functional in our fork). Once Github, Linear, Generic Webhooks, and Slack were ready (took about three weeks from start to finish), we let the rest of the company start using Gravity (our internal name for it). It took off rather quickly.
+Kelos was originally built specifically for GitHub PRs and built on a polling method. It worked fine for smaller projects, but we needed webhook support. So we got to work. We forked the repo, added webhook support, and got it merged to upstream. We also needed support for other webhooks sources besides GitHub. So we added Linear and generic webhooks. We needed support for Slack (that contribution is currently pending final review upstream, but is functional in our fork). Once GitHub, Linear, Generic Webhooks, and Slack were ready (took about three weeks from start to finish), we let the rest of the company start using Gravity (our internal name for it). It took off rather quickly.
 
 The first agents we added replaced existing workflows:
 
@@ -65,7 +65,7 @@ Then we opened it up to the whole company to start writing agents. They have wri
 
 Right around this time Anthropic announced [Managed Agents](https://www.anthropic.com/engineering/managed-agents). So they clearly had the same goals and problems to solve as we did.
 
-Despite Anthropic's launch of Claude Agents there are a litany of benefits to Kelos for us:
+Despite Anthropic's launch of Managed Agents there are a litany of benefits to Kelos for us:
 
 1. Workspaces allow us to define a repo and ensure we are scoping and checking out the right code automatically
 1. The Agent Config allows us to configure shared prompts and guardrails, shared MCP servers, and other pre-defined configuration
@@ -80,7 +80,7 @@ We have since added inference profiles as we run on bedrock, gave access to the 
 2. CVE Dependency Updater -> Reads from our container scanning tool, looks for reported CVEs in dependencies and paths, and then submits updates for them and notifies us in Slack
 3. Docs Maintenance -> Does a review for old or out-dated documentation in the code or product docs and submits updates for them.
 4. Compliance Check -> Connects to our automated compliance monitor (Think Drata, AWS Config, Vanta) and gives us a report and fixes any code or IaC based issues.
-5. General Agent -> Responds in Slack, Github, and Linear to mentions and answers questions, creates PRs, and can use any existing Claude Skills or Commands we have in repo.
+5. General Agent -> Responds in Slack, GitHub, and Linear to mentions and answers questions, creates PRs, and can use any existing Claude Skills or Commands we have in repo.
 6. Product Feedback for Gravity -> On each of our agents we ask Gravity to tell us what would make it better or its job easier. This Agent runs daily and searches slack and github for those suggestions, synthesizes them and creates tickets for us to evaluate.
 7. Product Feedback -> For the core Anomalo product collect feedback given from our customers, sales engineers, customer success agents, and everyone else and then disambiguate and synthesize the feedback with linked tickets for Product to review (including links back to original feedback).
 8. Review Synthesizer -> Reviews all PRs that were closed in the last week, look for all review comments posted by humans or ai review agents, and then look for patterns or comments that are repeated enough and then either create linter configuration, Claude rules, or pre-commit hooks to enforce the requirements. (Side note: This has been a massive boon of LLMs and agentic actors. Because they never get bored they will force you to write down the tribal knowledge that otherwise would be communicated only in PR reviews. This knowledge is incredibly vital and important and frequently is only communicated from SMEs to others in PR review or slack channels about the PR. This brings the knowledge to light.)
@@ -95,7 +95,7 @@ And many, many more.
 1. We very quickly got adoption. People wanted to use it ASAP. We had people from all over the company wanting to write agents. Operations, Product, Engineering, etc all wanted to write agents for their use.
 2. Meeting people where they were was important. Slack is by far our most used interaction point. I have two very talented coworkers (Jasmine and Kristian) who put a lot of work into making Slack a really cool user experience. The agent will provide back streaming updates on what it is doing, how it is doing it, and then ask questions when needed. This has driven usage significantly
 3. Being able to run it on our own infra has expanded the tools and capabilities we can give it access to. We extremely carefully vetted its read access to our observability tools, knowledge base, security scanning tools, Slack, and cloud environments. This greatly increases the efficacy of the tooling.
-4. Optimizing for cold start time isn't worth it yet. We run the agents inside our own Dev Container images which are rather large as they contain our full dev dependencies and tooling. They are around 4Gb in size. However, that's okay because generally we have already pulled that image onto the node in question and we spent a lot of time optimizing the [image pull times](https://knechtions.com/improving-container-image-pull/)
+4. Optimizing for cold start time isn't worth it yet. We run the agents inside our own Dev Container images which are rather large as they contain our full dev dependencies and tooling. They are around 4 GB in size. However, that's okay because generally we have already pulled that image onto the node in question and we spent a lot of time optimizing the [image pull times](https://knechtions.com/improving-container-image-pull/)
 5. We've had to get a lot better at writing guardrails for our codebase. Things that could be communicated via word of mouth or shared Knowledge Transfer now needs to be added as linter config, CI configuration, or some other enforceable rule.
 6. The compute needed for this is surprisingly small. Most of the cost is in tokens.
 7. With most of the cost in tokens providing guardrails and declarative and idiomatic methods for the agent to do things is important. You shouldn't just ask it to search Slack. Give it a script it can run. Give it your package manager/tooling of choice available so it doesn't waste tokens reinventing the wheel. Install [pre-commit hooks](https://github.com/j178/prek) into the environment so that it cannot push poorly formatted code or secrets.

@@ -10,7 +10,7 @@ const gaId = process.env.GA_MEASUREMENT_ID ?? "";
 ---
 <Animate class={classes.CookieBar} type="fadeUp" delay={1000} id="cookie-bar" data-ga-id={gaId} hidden>
   <div class="CookieConsent">
-    <div><p>This website uses cookies 🍪 </p></div>
+    <div><p>This website uses analytics cookies 🍪 only if you accept. <a href="/privacy/">Privacy policy</a></p></div>
     <div>
       <button id="decline" type="button">Decline</button>
       <button id="confirm" type="button">Accept</button>

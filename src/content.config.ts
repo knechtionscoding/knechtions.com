@@ -19,7 +19,7 @@ const articles = defineCollection({
   }),
 });
 
-// Markdown sections of the home and legal pages (about.md, privacy.md, imprint.md).
+// Markdown sections of the home and legal pages (about.md, privacy.md).
 const sections = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./content/sections" }),
   schema: z.object({

@@ -41,8 +41,12 @@
           "url": "/#best-practices"
         },
         {
-          "label": "Github",
-          "url": "/#github"
+          "label": "Contact",
+          "url": "/#contact"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/knechtionscoding"
         }
       ],
       "ctaButton": {

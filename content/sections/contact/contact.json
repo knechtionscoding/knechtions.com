@@ -1,7 +1,7 @@
 {
   "name": "Knechtions Consulting",
   "email": "contact@hans-knecht.com",
-  "description": "Reach out to me for consulting services in the areas of cloud engineering, platform engineering, and DevOps/SRE work.",
+  "description": "Reach out to us for consulting services in the areas of cloud engineering, platform engineering, and DevOps/SRE work.",
   "image": {
     "src": "",
     "alt": ""
@@ -10,7 +10,7 @@
     "from": [
       "LinkedIn",
       "Medium",
-      "Github",
+      "GitHub",
       "Mail"
     ],
     "showIcons": true

@@ -9,13 +9,13 @@ categories:
     - "Kubernetes"
 keywords:
     - "Kubernetes"
-    - "ContainerD"
+    - "containerd"
     - "Docker"
 ---
 
 ## Introduction
 
-I recently had the opportunity to dig into improving container image pull speeds in Kubernetes clusters in Azure and AWS. The application in question has an image that is around 3Gb compressed and 9Gb uncompressed because it has custom machine learning models.
+I recently had the opportunity to dig into improving container image pull speeds in Kubernetes clusters in Azure and AWS. The application in question has an image that is around 3 GB compressed and 9 GB uncompressed because it has custom machine learning models.
 
 The investigation was spawned because we noticed a long container start time that was negatively impacting the customer experience in processing work. If the customer expected something to process within 10 minutes, but we spent 5 minutes pulling the image and 3 minutes decompressing it, then we only had 2 minutes left to do the work.
 
@@ -101,17 +101,17 @@ First, tooling:
 
 We have 2 different types of tooling available to us here:
 
-P2P Tooling ([DragonFly](https://d7y.io/), [Spegel](https://spegel.dev/), [Kraken](https://github.com/uber/kraken/)), and parallel pull tooling ([stargz](https://github.com/containerd/stargz-snapshotter)).
+P2P Tooling ([Dragonfly](https://d7y.io/), [Spegel](https://spegel.dev/), [Kraken](https://github.com/uber/kraken/)), and parallel pull tooling ([stargz](https://github.com/containerd/stargz-snapshotter)).
 
-For the P2P tooling, we have tools that fall into two camps: tools that modify the ContainerD config directly (Spegel and DragonFly) and tools that run node local container registries for optimized caching (Kraken). I ran into my first big issue at this point. Bottlerocket doesn't allow for configuration of those ContainerD settings[[1](https://github.com/spegel-org/spegel/issues/47)][[2](https://github.com/bottlerocket-os/bottlerocket/issues/1963)]. So onto Kraken. Kraken works by deploying a node local container cache that then uses the other nodes as peers and the upstream registry to optimize container pulls.
+For the P2P tooling, we have tools that fall into two camps: tools that modify the containerd config directly (Spegel and Dragonfly) and tools that run node local container registries for optimized caching (Kraken). I ran into my first big issue at this point. Bottlerocket doesn't allow for configuration of those containerd settings[[1](https://github.com/spegel-org/spegel/issues/47)][[2](https://github.com/bottlerocket-os/bottlerocket/issues/1963)]. So onto Kraken. Kraken works by deploying a node local container cache that then uses the other nodes as peers and the upstream registry to optimize container pulls.
 
-However, we run into our second problem here. Spegel and Kraken both don't support floating tags very well. They both [recommend](https://spegel.dev/docs/guides/updating-latest-tag/) deploying something like Kyverno or k8s-digester to mutate pods from floating tags to digests. That's not a massive deal, but a little annoying. DragonFly gets around this by only operating at the digest layer. Rather than intercepting the whole image pull, it intercepts only the layer requests.
+However, we run into our second problem here. Spegel and Kraken both don't support floating tags very well. They both [recommend](https://spegel.dev/docs/guides/updating-latest-tag/) deploying something like Kyverno or k8s-digester to mutate pods from floating tags to digests. That's not a massive deal, but a little annoying. Dragonfly gets around this by only operating at the digest layer. Rather than intercepting the whole image pull, it intercepts only the layer requests.
 
-#### DragonFly
+#### Dragonfly
 
-DragonFly was our first option. I wanted to see if I could get it to work on our Azure clusters to see what kind of performance gains we would see. Unfortunately, I was unable to get it to actually run. See, Azure, like Bottlerocket, doesn't expose all the containerD options. However, they have a slightly terrifying and novel solution of... just [modify containerD with a daemonset](https://learn.microsoft.com/en-us/azure/operator-nexus/howto-kubernetes-cluster-customize-workers). That was wild to discover. But this method could work, so I gave it a shot.
+Dragonfly was our first option. I wanted to see if I could get it to work on our Azure clusters to see what kind of performance gains we would see. Unfortunately, I was unable to get it to actually run. See, Azure, like Bottlerocket, doesn't expose all the containerd options. However, they have a slightly terrifying and novel solution of... just [modify containerd with a daemonset](https://learn.microsoft.com/en-us/azure/operator-nexus/howto-kubernetes-cluster-customize-workers). That was wild to discover. But this method could work, so I gave it a shot.
 
-I was able to install the DragonFly helm chart and get it mostly up, but running the Dragonfly init container to modify the containerD daemon failed because it never got a response back because containerD was restarted. Kind of a chicken and egg problem. After about 3 days of messing with it, I swapped over to Kraken.
+I was able to install the Dragonfly helm chart and get it mostly up, but running the Dragonfly init container to modify the containerd daemon failed because it never got a response back because containerd was restarted. Kind of a chicken and egg problem. After about 3 days of messing with it, I swapped over to Kraken.
 
 #### Kraken
 
@@ -269,7 +269,7 @@ Once this has been pushed any nodes with SOCI snapshotter installed can start la
 
 In conclusion, we tried a bunch of options:
 
-1. P2P Image Pulling (DragonFly and Kraken)
+1. P2P Image Pulling (Dragonfly and Kraken)
 1. Parallel Image Pulls
 1. Lazy Loading (Artifact Streaming on Azure, the SOCI image format on AWS)
 
