@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://knechtions.com/sitemap-index.xml
+Host: https://knechtions.com

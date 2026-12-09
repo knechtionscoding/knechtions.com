@@ -9,11 +9,6 @@
         "Cloud Engineering",
         "Best Practices"
       ],
-      "image": {
-        "src": "../../images/clement-h-95YRwf6CNw8-unsplash.jpg",
-        "alt": "Cloud Report",
-        "linkTo": "https://knechtions.com/infra-cloud-report.pdf"
-      },
       "links": [
         {
           "type": "external",
@@ -30,11 +25,6 @@
         "Cloud Engineering",
         "Best Practices"
       ],
-      "image": {
-        "src": "../../images/clement-h-95YRwf6CNw8-unsplash.jpg",
-        "alt": "Quick Setup",
-        "linkTo": "https://github.com/knechtionscoding/reference-architectures"
-      },
       "links": [
         {
           "type": "github",
@@ -52,10 +42,6 @@
         "Developer Experience",
         "Security"
       ],
-      "image": {
-        "src": "../../images/kelly-sikkema-Hl3LUdyKRic-unsplash.jpg",
-        "alt": "Extendable Layout"
-      },
       "links": [
         {
           "type": "github",

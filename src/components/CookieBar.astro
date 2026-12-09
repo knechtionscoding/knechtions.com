@@ -1,0 +1,53 @@
+---
+// Cookie consent and Google Analytics.
+// GA loads only after "Accept" (or a consent given earlier), never with Do Not Track,
+// and only in builds where GA_MEASUREMENT_ID is set (production), so previews and
+// local builds send nothing. The cookie name is the one the Gatsby theme used, so
+// visitors' earlier choices still apply.
+import classes from "../styles/modules/CookieBar.module.css";
+import Animate from "./Animate.astro";
+const gaId = process.env.GA_MEASUREMENT_ID ?? "";
+---
+<Animate class={classes.CookieBar} type="fadeUp" delay={1000} id="cookie-bar" data-ga-id={gaId} hidden>
+  <div class="CookieConsent">
+    <div><p>This website uses cookies 🍪 </p></div>
+    <div>
+      <button id="decline" type="button">Decline</button>
+      <button id="confirm" type="button">Accept</button>
+    </div>
+  </div>
+</Animate>
+
+<script>
+  const COOKIE = "gatsby-gdpr-google-analytics";
+  const bar = document.getElementById("cookie-bar")!;
+  const gaId = bar.dataset.gaId;
+
+  const consent = document.cookie.split("; ").find((c) => c.startsWith(`${COOKIE}=`))?.split("=")[1];
+
+  function remember(value: "true" | "false") {
+    document.cookie = `${COOKIE}=${value}; max-age=${365 * 24 * 60 * 60}; path=/; SameSite=Lax`;
+    bar.hidden = true;
+  }
+
+  function loadAnalytics() {
+    const nav = navigator as Navigator & { msDoNotTrack?: string };
+    const dnt = nav.doNotTrack === "1" || nav.msDoNotTrack === "1" || (window as { doNotTrack?: string }).doNotTrack === "1";
+    if (!gaId || dnt) return;
+    const w = window as unknown as { dataLayer: unknown[]; gtag: (...args: unknown[]) => void };
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag("js", new Date());
+    w.gtag("config", gaId, { anonymize_ip: true });
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+  }
+
+  if (consent === "true") loadAnalytics();
+  else if (consent === undefined) bar.hidden = false;
+
+  document.getElementById("confirm")!.addEventListener("click", () => { remember("true"); loadAnalytics(); });
+  document.getElementById("decline")!.addEventListener("click", () => remember("false"));
+</script>

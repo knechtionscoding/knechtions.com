@@ -1,0 +1,108 @@
+---
+import "normalize.css";
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/700.css";
+import "@fontsource/fira-code/400.css";
+import "@fontsource/fira-code/700.css";
+import "../styles/global.css";
+import "../styles/theme.css";
+import "../styles/animations.css";
+import "../styles/prism.css";
+import "../styles/cookie-consent.css";
+import { getImage } from "astro:assets";
+import layout from "../styles/modules/Layout.module.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieBar from "../components/CookieBar.astro";
+import SplashScreen from "../components/SplashScreen.astro";
+import favicon from "../../content/images/favicon.png";
+import { siteMetadata, siteConfiguration } from "../lib/site";
+
+interface Props {
+  title: string;
+  useTitleTemplate?: boolean;
+  description?: string;
+  noIndex?: boolean;
+  splash?: boolean;
+}
+const { title, useTitleTemplate = false, description = siteMetadata.description, noIndex = false, splash = false } = Astro.props;
+const fullTitle = useTitleTemplate ? siteMetadata.titleTemplate.replace("%s", title) : title;
+const url = new URL(Astro.url.pathname, siteMetadata.siteUrl).href;
+const icon32 = await getImage({ src: favicon, width: 32, height: 32, format: "png" });
+const appleIcon = await getImage({ src: favicon, width: 180, height: 180, format: "png" });
+const { useDarkModeAsDefault, useDarkModeBasedOnUsersPreference } = siteConfiguration.featureToggles;
+---
+<!doctype html>
+<html lang={siteMetadata.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {noIndex && <meta name="robots" content="noindex" />}
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={title} />
+    <meta property="og:url" content={url} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:creator" content={siteMetadata.author} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <link rel="icon" href={icon32.src} type="image/png" />
+    <link rel="apple-touch-icon" href={appleIcon.src} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body data-theme={useDarkModeAsDefault ? "darkTheme" : "lightTheme"}>
+    <script is:inline define:vars={{ useDarkModeAsDefault, useDarkModeBasedOnUsersPreference }}>
+      // Follow the visitor's light/dark preference, live, as the theme did.
+      if (useDarkModeBasedOnUsersPreference) {
+        var query = matchMedia("(prefers-color-scheme: dark)");
+        var apply = function () {
+          document.body.dataset.theme = query.matches || useDarkModeAsDefault ? "darkTheme" : "lightTheme";
+        };
+        apply();
+        query.addEventListener("change", apply);
+      }
+    </script>
+    {splash && <SplashScreen />}
+    <div class={layout.Layout}>
+      <Header />
+      <main><slot /></main>
+      <Footer />
+    </div>
+    <CookieBar />
+    <script>
+      // Start each [data-animate] element's animation the first time it is 5% visible.
+      function startAnimations() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              const d = el.dataset;
+              Object.assign(el.style, {
+                animationName: d.animate,
+                animationTimingFunction: "ease-out",
+                animationDuration: `${d.duration}ms`,
+                animationDelay: `${d.delay}ms`,
+                animationIterationCount: d.count,
+                animationFillMode: d.fill,
+              });
+              el.classList.add("animated");
+              observer.unobserve(el);
+            }
+          },
+          { threshold: 0.05 },
+        );
+        document.querySelectorAll("[data-animate]").forEach((el) => observer.observe(el));
+      }
+      // On the home page, wait for the splash screen, as the theme did.
+      if (document.getElementById("splash")) document.addEventListener("splash:done", startAnimations, { once: true });
+      else startAnimations();
+    </script>
+  </body>
+</html>

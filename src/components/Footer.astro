@@ -1,0 +1,15 @@
+---
+import classes from "../styles/modules/Footer.module.css";
+import Logo from "./Logo.astro";
+import { pageLink, siteConfiguration } from "../lib/site";
+---
+<footer class:list={[classes.Footer, "site-footer"]}>
+  <div class={classes.ContentWrapper}>
+    <a href="/" aria-label="home"><Logo fontSize="1.5rem" class="footer-ink" /></a>
+    <div class={classes.Links}>
+      {siteConfiguration.navigation.footer.map((link) => (
+        <a href={pageLink(link.url)} aria-label={link.label} class="footer-ink">{link.label}</a>
+      ))}
+    </div>
+  </div>
+</footer>

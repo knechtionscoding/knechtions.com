@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import Slider from "../components/Slider.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import Button from "../components/Button.astro";
+import { getArticles } from "../lib/articles";
+import classes from "../styles/modules/ArticleListing.module.css";
+
+const ARTICLES_PER_PAGE = 9;
+const articles = await getArticles();
+
+// Category filters, most-used first.
+const counts = new Map<string, number>();
+for (const a of articles) for (const c of a.data.categories) counts.set(c, (counts.get(c) ?? 0) + 1);
+const options = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+---
+<BaseLayout title="All Articles" useTitleTemplate>
+  <Section anchor="articleListing" heading="Articles">
+    <div class={classes.Filter}>
+      Select categories to filter articles
+      <Slider class={classes.Options}>
+        {options.map(([label, count]) => (
+          <div role="button" tabindex="0" class={classes.Option} data-category={label} data-selected-class={classes.Selected}>{label} ({count})</div>
+        ))}
+      </Slider>
+    </div>
+    <div class={classes.Listing} id="listing">
+      {articles.map((a) => (
+        <ArticleCard
+          showBanner
+          data-categories={JSON.stringify(a.data.categories)}
+          data={{ title: a.data.title, category: a.data.categories.join(" / "), publishedAt: a.data.date, link: a.slug, readingTime: a.readingTime }}
+        />
+      ))}
+    </div>
+    <div class={classes.LoadMore} id="load-more" hidden>
+      <Button label="Load More" />
+    </div>
+  </Section>
+</BaseLayout>
+
+<script is:inline define:vars={{ ARTICLES_PER_PAGE }}>
+  // Filter by any selected category, nine articles at first, six more per "Load More".
+  const options = Array.from(document.querySelectorAll("[data-category]"));
+  const cards = Array.from(document.querySelectorAll("#listing > a"));
+  const loadMore = document.getElementById("load-more");
+  const selected = new Set();
+  let shown = ARTICLES_PER_PAGE;
+
+  function render() {
+    const matching = cards.filter((card) =>
+      selected.size === 0 || JSON.parse(card.dataset.categories).some((c) => selected.has(c)),
+    );
+    cards.forEach((card) => (card.hidden = true));
+    matching.slice(0, shown).forEach((card) => (card.hidden = false));
+    loadMore.hidden = matching.length <= shown;
+  }
+
+  options.forEach((option) => {
+    const toggle = () => {
+      const label = option.dataset.category;
+      selected.has(label) ? selected.delete(label) : selected.add(label);
+      option.classList.toggle(option.dataset.selectedClass, selected.has(label));
+      render();
+    };
+    option.addEventListener("click", toggle);
+    option.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+  loadMore.querySelector("button").addEventListener("click", () => { shown += 6; render(); });
+  render();
+</script>

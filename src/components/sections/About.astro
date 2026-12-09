@@ -1,0 +1,27 @@
+---
+import { Image } from "astro:assets";
+import { getEntry, render } from "astro:content";
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import { contentImage } from "../../lib/site";
+import classes from "../../styles/modules/AboutSection.module.css";
+interface Props { sectionId: string; heading: string }
+const entry = await getEntry("sections", "about/about");
+if (!entry) throw new Error("content/sections/about/about.md is missing");
+const { Content } = await render(entry);
+const image = contentImage(entry.data.imageSrc);
+---
+<Animate type="fadeUp">
+  <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
+    <div class={classes.About}>
+      <div class={classes.Description}><Content /></div>
+      {image && (
+        <Animate type="fadeLeft" delay={200}>
+          <div class={classes.ImageWrapper}>
+            <Image src={image} widths={[400, 800]} sizes="288px" class={classes.Image} alt={entry.data.imageAlt || "About Image"} />
+          </div>
+        </Animate>
+      )}
+    </div>
+  </Section>
+</Animate>

@@ -1,0 +1,45 @@
+---
+// One page per article at /<folder-name>, as the Gatsby theme generated them
+// (usePathPrefixForArticles: false).
+import { render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AuthorSnippet from "../components/AuthorSnippet.astro";
+import NewsletterForm from "../components/NewsletterForm.astro";
+import classes from "../styles/modules/Article.module.css";
+import { getArticles, type Article } from "../lib/articles";
+import { formatLongDate } from "../lib/site";
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props as { article: Article };
+const { Content } = await render(article);
+---
+<BaseLayout title={article.data.title} description={article.data.description} useTitleTemplate>
+  <article class={classes.Article}>
+    <div class={classes.Breadcrumb}>
+      <a href="/blog/" title="Back To All Articles"><span class={classes.BackArrow}>&#10094;</span>All Articles</a>
+    </div>
+    <section class={classes.Header}>
+      <span class={classes.Category}>{article.data.categories.join(" / ")}</span>
+      <h1>{article.data.title}</h1>
+      <div class={classes.Details}>
+        {formatLongDate(article.data.date)}
+        <span class={classes.ReadingTime}>{article.readingTime}</span>
+      </div>
+    </section>
+    <section class={classes.Body}>
+      <div class:list={[classes.Content, "article-content"]}><Content /></div>
+      {article.data.keywords?.map((keyword) => <span class={classes.Keyword}>{keyword}</span>)}
+    </section>
+    <section class={classes.Newsletter}>
+      <h3>Enjoyed this? Subscribe for more.</h3>
+      <NewsletterForm />
+    </section>
+    <section class={classes.Footer}>
+      <AuthorSnippet />
+    </section>
+  </article>
+</BaseLayout>

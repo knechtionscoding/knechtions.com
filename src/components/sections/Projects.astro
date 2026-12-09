@@ -1,0 +1,51 @@
+---
+import { Image } from "astro:assets";
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import Slider from "../Slider.astro";
+import Button from "../Button.astro";
+import Icon from "../Icon.astro";
+import { contentImage, projects } from "../../lib/site";
+import classes from "../../styles/modules/ProjectsSection.module.css";
+import project from "../../styles/modules/Project.module.css";
+interface Props { sectionId: string; heading: string }
+const visible = projects.projects.filter((p) => p.visible);
+---
+<Animate type="fadeIn">
+  <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
+    <Slider class={classes.Projects}>
+      {visible.map((p, index) => {
+        const image = contentImage(p.image?.src);
+        const img = image && (
+          <Image src={image} widths={[400, 800]} sizes="400px" class:list={[project.ProjectImageWrapper, project.ProjectImage]}
+                 style="object-fit: cover" alt={p.image?.alt || `Project ${p.title}`} />
+        );
+        return (
+          <Animate type="fadeUp" class:list={[project.Project, index % 2 === 0 && "project-reverse"]}>
+            <div class={project.Details}>
+              <span class={project.Category}>{p.category}</span>
+              <h4 class={project.Title}>{p.title}</h4>
+              <p>{p.description}</p>
+              <div class={project.Tags}>{p.tags?.map((tag) => <span><u>{tag}</u></span>)}</div>
+              <div class={project.Links}>
+                {p.links?.map((link) => (
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label="External Link">
+                    <Icon name={link.type} color="var(--subtext-color)" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            {img && (p.image?.linkTo
+              ? <a href={p.image.linkTo} target="_blank" rel="noopener noreferrer" aria-label="External Link">{img}</a>
+              : img)}
+          </Animate>
+        );
+      })}
+    </Slider>
+    {projects.button?.visible !== false && (
+      <Animate class={classes.MoreProjects} type="fadeIn">
+        <Button url={projects.button.url} external label={projects.button.label} />
+      </Animate>
+    )}
+  </Section>
+</Animate>

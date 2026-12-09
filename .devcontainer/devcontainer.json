@@ -1,7 +1,8 @@
 {
   "name": "knechtions.com",
-  // Node 24 to match .nvmrc. The image ships nvm, and post-create.sh installs
-  // whatever .nvmrc says, so .nvmrc stays the one place the version lives.
+  // The image's Node major matches .nvmrc; Renovate moves both in one PR. The image
+  // ships nvm and post-create.sh installs whatever .nvmrc says, so the Codespace
+  // runs the right Node even before a new image tag exists.
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
 
   "features": {
@@ -9,7 +10,7 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
 
-  // gatsby build is memory hungry; this picks a 4-core / 16 GB Codespace.
+  // Builds optimise every image; this picks a 4-core / 16 GB Codespace.
   "hostRequirements": {
     "cpus": 4,
     "memory": "8gb"
@@ -20,12 +21,12 @@
 
   "forwardPorts": [8000, 9000],
   "portsAttributes": {
-    "8000": { "label": "gatsby develop", "onAutoForward": "openPreview" },
-    "9000": { "label": "gatsby serve (production build)", "onAutoForward": "notify" }
+    "8000": { "label": "astro dev", "onAutoForward": "openPreview" },
+    "9000": { "label": "astro preview (production build)", "onAutoForward": "notify" }
   },
 
   "containerEnv": {
-    "GATSBY_TELEMETRY_DISABLED": "1"
+    "ASTRO_TELEMETRY_DISABLED": "1"
   },
 
   "customizations": {
@@ -42,13 +43,13 @@
       ],
       // .vscode/ is gitignored, so shared editor settings live here instead.
       "settings": {
-        "files.exclude": { ".cache": true, "public": true },
-        "search.exclude": { ".cache": true, "public": true, "bun.lock": true },
+        "files.exclude": { ".astro": true, "public": true },
+        "search.exclude": { ".astro": true, "public": true, "bun.lock": true },
         "[markdown]": {
           "editor.wordWrap": "on",
           "editor.quickSuggestions": { "other": false, "comments": false, "strings": false }
         },
-        "cSpell.words": ["Knechtions", "Gatsby", "Kelos", "Renovate", "Codespaces"]
+        "cSpell.words": ["Knechtions", "Astro", "Kelos", "Renovate", "Codespaces"]
       }
     }
   }

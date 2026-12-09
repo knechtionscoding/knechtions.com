@@ -1,0 +1,12 @@
+---
+import NewsletterForm from "../NewsletterForm.astro";
+import classes from "../../styles/modules/Newsletter.module.css";
+interface Props { sectionId: string; heading?: string }
+const { sectionId, heading } = Astro.props;
+---
+<section id={sectionId} class={classes.Section}>
+  <div class={classes.ContentWrapper}>
+    {heading && <h3 class={classes.Heading}>{heading}</h3>}
+    <NewsletterForm />
+  </div>
+</section>

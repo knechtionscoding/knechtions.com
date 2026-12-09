@@ -1,13 +1,5 @@
 {
   "intro": "Hejsan",
-  "heroPhoto": {
-    "src": "../../images/lego-dummy.png",
-    "alt": "My Photo"
-  },
-  "image": {
-    "src": "../../images/waving-hand.png",
-    "alt": "Waving Hand Emoji"
-  },
   "title": "We Are Knechtions Consulting",
   "subtitle": {
     "prefix": "We help your cloud environment be better ",

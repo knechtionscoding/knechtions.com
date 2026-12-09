@@ -1,0 +1,60 @@
+---
+import classes from "../styles/modules/Header.module.css";
+import Logo from "./Logo.astro";
+import Animate from "./Animate.astro";
+import { pageLink, siteConfiguration } from "../lib/site";
+const { header, ctaButton } = siteConfiguration.navigation;
+---
+<header class={classes.Header} id="site-header" data-blurred-class={classes.Blurred}>
+  <Animate class={classes.ContentWrapper} type="fadeDown">
+    <a href="/" aria-label="home"><Logo fontSize="2rem" /></a>
+    <nav class:list={[classes.TopNavigationBar, "nav-desktop"]}>
+      {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink}>{link.label}</a>)}
+      {ctaButton?.url && ctaButton?.label && (
+        <a href={ctaButton.url} target={ctaButton.openNewTab ? "_blank" : undefined} rel="noopener noreferrer" class={classes.CtaButton}>{ctaButton.label}</a>
+      )}
+    </nav>
+    <div class="nav-mobile">
+      <div class={classes.Burger} data-burger role="button" aria-label="Menu" tabindex="0">
+        <div></div><div></div><div></div>
+      </div>
+      <div class={classes.SideBarWrapper} data-sidebar aria-hidden="true" tabindex="-1">
+        <nav class={classes.SideNavigationBar}>
+          {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink} data-close>{link.label}</a>)}
+          {ctaButton?.url && ctaButton?.label && (
+            <a href={ctaButton.url} target={ctaButton.openNewTab ? "_blank" : undefined} rel="noopener noreferrer" class={classes.CtaButton} data-close>{ctaButton.label}</a>
+          )}
+        </nav>
+      </div>
+      <div class={classes.SideBarBackdrop} data-backdrop></div>
+    </div>
+  </Animate>
+</header>
+
+<script>
+  // Burger menu: the same inline styles the theme set from React state.
+  const header = document.getElementById("site-header")!;
+  const burger = header.querySelector<HTMLElement>("[data-burger]")!;
+  const sidebar = header.querySelector<HTMLElement>("[data-sidebar]")!;
+  const backdrop = header.querySelector<HTMLElement>("[data-backdrop]")!;
+  const lines = Array.from(burger.children) as HTMLElement[];
+  const blurred = header.dataset.blurredClass!;
+  let open = false;
+
+  function render() {
+    lines[0].style.transform = open ? "rotate(45deg)" : "";
+    lines[1].style.transform = open ? "translateX(20px)" : "";
+    lines[1].style.opacity = open ? "0" : "";
+    lines[2].style.transform = open ? "rotate(-45deg)" : "";
+    sidebar.style.transform = open ? "translateX(0)" : "";
+    sidebar.style.visibility = open ? "visible" : "";
+    sidebar.setAttribute("aria-hidden", String(!open));
+    sidebar.tabIndex = open ? 1 : -1;
+    backdrop.style.display = open ? "block" : "";
+    document.body.classList.toggle(blurred, open);
+  }
+  const toggle = () => { open = !open; render(); };
+  burger.addEventListener("click", toggle);
+  burger.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  sidebar.querySelectorAll("[data-close]").forEach((a) => a.addEventListener("click", toggle));
+</script>

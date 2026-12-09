@@ -1,0 +1,16 @@
+---
+import classes from "../styles/modules/SocialProfiles.module.css";
+import Slider from "./Slider.astro";
+import Icon from "./Icon.astro";
+import { socialProfiles } from "../lib/site";
+interface Props { from: string[]; showIcon?: boolean }
+const { from, showIcon = false } = Astro.props;
+---
+<Slider>
+  {socialProfiles(from).map((profile) => (
+    <a class={classes.Profile} href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={profile.label}
+       style={showIcon ? "padding: 0.5rem 1.25rem" : undefined}>
+      {showIcon && <Icon name={profile.id} />} {profile.label}
+    </a>
+  ))}
+</Slider>

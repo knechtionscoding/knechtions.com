@@ -1,0 +1,25 @@
+---
+// Scroll-in animation wrapper: the Astro version of the theme's <Animation>.
+// The script in BaseLayout starts the animation once 5% of the element is visible.
+interface Props {
+  type?: "fadeIn" | "fadeOut" | "fadeUp" | "fadeDown" | "fadeLeft" | "scaleIn" | "reduceHeight" | "waving-hand";
+  delay?: number;
+  duration?: number;
+  count?: number;
+  fill?: "forwards" | "backwards" | "both" | "none";
+  class?: string;
+  style?: string;
+  [key: string]: unknown;
+}
+const { type = "fadeIn", delay = 0, duration = 200, count = 1, fill = "backwards", class: className, style, ...rest } = Astro.props;
+---
+<div
+  class={className}
+  style={style}
+  data-animate={type}
+  data-delay={delay}
+  data-duration={duration}
+  data-count={count}
+  data-fill={fill}
+  {...rest}
+><slot /></div>

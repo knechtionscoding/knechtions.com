@@ -1,0 +1,41 @@
+---
+// The home page intro: the logo on black, uncovered, then fading out.
+// Skipped when the visitor arrives from another page of the site.
+import classes from "../styles/modules/SplashScreen.module.css";
+import Logo from "./Logo.astro";
+---
+<div
+  id="splash"
+  class={classes.SplashScreen}
+  style="--primary-color: #000000; --background-color: #ffffff; animation: fadeIn 250ms ease-out forwards;"
+>
+  <div class={classes.LogoWrapper}>
+    <div class={classes.Backdrop} data-backdrop style="animation: reduceHeight 200ms ease-out 800ms forwards;"></div>
+    <Logo fontSize="3rem" class="splash-logo" />
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var splash = document.getElementById("splash");
+    var internal = false;
+    try { internal = !!document.referrer && new URL(document.referrer).host === location.host; } catch (e) {}
+    if (internal || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      splash.remove();
+      return;
+    }
+    document.body.classList.add("fixed");
+    splash.querySelector("[data-backdrop]").addEventListener("animationend", function () {
+      setTimeout(function () {
+        splash.style.animation = "fadeOut 250ms ease-out forwards";
+        splash.addEventListener("animationend", function () {
+          splash.remove();
+          document.body.classList.remove("fixed");
+          document.dispatchEvent(new Event("splash:done"));
+        }, { once: true });
+      }, 500);
+    });
+  })();
+</script>
+<style is:global>
+  #splash .splash-logo { color: var(--background-color); }
+</style>

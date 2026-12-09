@@ -1,0 +1,20 @@
+---
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import SocialProfiles from "../SocialProfiles.astro";
+import { contact } from "../../lib/site";
+import classes from "../../styles/modules/ContactSection.module.css";
+interface Props { sectionId: string; heading: string }
+---
+<Animate type="fadeUp">
+  <Section anchor={Astro.props.sectionId} heading={Astro.props.heading} class={classes.Contact}>
+    {contact.description && <p class={classes.Description}>{contact.description}</p>}
+    <div class={classes.Profile}>
+      <div class={classes.ContactDetails}>
+        <div class={classes.Name}>{contact.name}</div>
+        <u><a href={`mailto:${contact.email}`}>{contact.email}</a></u>
+      </div>
+    </div>
+    {contact.socialProfiles && <SocialProfiles from={contact.socialProfiles.from} showIcon={contact.socialProfiles.showIcons} />}
+  </Section>
+</Animate>

@@ -1,0 +1,21 @@
+/* Doubled selector: must beat the shared Section/Slider rules whatever order the bundler emits them in (the theme relied on load order). */
+.Projects.Projects {
+    display: flex;
+    flex-direction: row;
+    margin-top: -2rem;
+}
+
+.MoreProjects {
+    margin-top: 4rem;
+    text-align: center;
+}
+
+@media (min-width: 992px) {
+    .Projects.Projects {
+        flex-direction: column;
+        margin-top: 0;
+    }
+    .MoreProjects {
+        margin-top: 0;
+    }
+}

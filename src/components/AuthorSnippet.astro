@@ -1,0 +1,13 @@
+---
+import { Image } from "astro:assets";
+import classes from "../styles/modules/AuthorSnippet.module.css";
+import { contentImage, siteMetadata } from "../lib/site";
+const avatar = contentImage(siteMetadata.avatar);
+---
+<div class={classes.AuthorSnippet}>
+  {avatar && <Image src={avatar} width={100} height={100} densities={[1, 2]} alt={siteMetadata.author} class={classes.Avatar} />}
+  <div class={classes.Description}>
+    <span class={classes.WrittenBy}>Written By <u>{siteMetadata.author}</u></span>
+    <p class={classes.Bio}>{siteMetadata.bio}</p>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import Button from "../Button.astro";
+import { contentImage, interests } from "../../lib/site";
+import classes from "../../styles/modules/InterestsSection.module.css";
+interface Props { sectionId: string; heading: string }
+const showButton = interests.button.visible !== false;
+const initially = showButton ? (interests.button.initiallyShownInterests ?? 5) : interests.interests.length;
+const hasMore = initially < interests.interests.length;
+---
+<Animate type="fadeUp">
+  <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
+    <div class={classes.Interests} id="interests">
+      {interests.interests.map((interest, key) => {
+        const icon = contentImage(interest.image?.src);
+        return (
+          <Animate class={classes.Interest} type="scaleIn" delay={key * 100} hidden={key >= initially} data-more={key >= initially ? "" : undefined}>
+            {icon && <Image src={icon} width={20} height={20} densities={[1, 2]} class={classes.Icon} alt={interest.image?.alt || `Interest ${interest.label}`} />}{" "}
+            {interest.label}
+          </Animate>
+        );
+      })}
+      {hasMore && (
+        <Animate type="scaleIn" delay={(initially + 1) * 100} data-load-more>
+          <Button label={interests.button.label} />
+        </Animate>
+      )}
+    </div>
+  </Section>
+</Animate>
+
+<script>
+  const root = document.getElementById("interests");
+  root?.querySelector("[data-load-more] button")?.addEventListener("click", (event) => {
+    root.querySelectorAll<HTMLElement>("[data-more]").forEach((el) => (el.hidden = false));
+    (event.currentTarget as HTMLElement).closest("[data-load-more]")?.remove();
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+import Animate from "../Animate.astro";
+import Section from "../Section.astro";
+import Slider from "../Slider.astro";
+import ArticleCard from "../ArticleCard.astro";
+import { getArticles, getMediumArticles, type CardData } from "../../lib/articles";
+import classes from "../../styles/modules/ArticlesSection.module.css";
+interface Props { sectionId: string; heading: string }
+
+// Latest three across the blog and Medium, as the theme's ArticlesSection did.
+const blog: CardData[] = (await getArticles()).map((a) => ({
+  title: a.data.title,
+  category: a.data.categories[0] ?? "",
+  publishedAt: a.data.date,
+  link: a.slug,
+  readingTime: a.readingTime,
+}));
+const latest = [...blog, ...(await getMediumArticles())]
+  .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+  .slice(0, 3);
+---
+<Animate type="fadeUp" delay={1000}>
+  <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
+    <Slider class={classes.Articles}>
+      {latest.map((article) => <ArticleCard data={article} />)}
+    </Slider>
+  </Section>
+</Animate>

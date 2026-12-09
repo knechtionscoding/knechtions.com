@@ -1,0 +1,21 @@
+---
+import classes from "../styles/modules/ArticleCard.module.css";
+import type { CardData } from "../lib/articles";
+import { formatShortDate, isExternal } from "../lib/site";
+interface Props { data: CardData; showBanner?: boolean; [key: string]: unknown }
+const { data, showBanner = false, ...rest } = Astro.props;
+const external = isExternal(data.link);
+---
+<a href={data.link} title={data.title} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} {...rest}>
+  <article class:list={[classes.Card, "article-card"]}>
+    {showBanner && <div class={classes.Banner}></div>}
+    <div class={classes.DescriptionWrapper}>
+      <span class={classes.Category}><u>{data.category}</u></span>
+      <h4 class={classes.Title}>{data.title}</h4>
+      <div class={classes.Details}>
+        {formatShortDate(data.publishedAt)}
+        {data.readingTime && <span class={classes.ReadingTime}>{data.readingTime}</span>}
+      </div>
+    </div>
+  </article>
+</a>
