@@ -7,8 +7,24 @@ import Interests from "../components/sections/Interests.astro";
 import Projects from "../components/sections/Projects.astro";
 import Newsletter from "../components/sections/Newsletter.astro";
 import Contact from "../components/sections/Contact.astro";
+import { authorSchema, siteMetadata } from "../lib/site";
+
+const structuredData = {
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteMetadata.siteUrl}/#website`,
+      name: siteMetadata.siteName,
+      url: `${siteMetadata.siteUrl}/`,
+      description: siteMetadata.description,
+      inLanguage: siteMetadata.language,
+      publisher: { "@id": authorSchema["@id"] },
+    },
+    { ...authorSchema, description: siteMetadata.bio },
+  ],
+};
 ---
-<BaseLayout title="Knechtions Consulting" splash>
+<BaseLayout title={siteMetadata.siteName} splash structuredData={structuredData}>
   <Hero sectionId="hero" />
   <Articles sectionId="articles" heading="Latest Articles" />
   <About sectionId="about" heading="About Knechtions Consulting" />
