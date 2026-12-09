@@ -47,22 +47,21 @@ This gives us a measurement of the worst offenders. Unfortunately the kubelet_* 
 
 p95 and p99 image pull times for these large images was just under 5min as measured. This was our metric to improve.
 
-I had a lot of free reign to how to improve it - I could add new components to the cluster, modify nodes, etc. However, I wanted to focus on something maintainable, something that worked with the node operating systems, and worked within the existing processes.
+I had a lot of free rein in how to improve it - I could add new components to the cluster, modify nodes, etc. However, I wanted to focus on something maintainable, something that worked with the node operating systems, and worked within the existing processes.
 
 ## Technical Constraints
 
-There are a few key pieces of technical constraints that introduces:
+This introduces a few key technical constraints:
 
 1. We didn't currently build a custom AMI. This means unless I really, really have to I don't want to introduce that into the process.
 1. In AWS the base EKS node uses bottlerocket and in Azure the base AKS node uses AzureLinux. I'm not strictly limited to using these two OSes, but if I move off of them, I need a really good reason to. It would change things like node start-up time, security posture, and a lot more overall configuration.
-1. Floating tags are used. While @latest isn't used tags that correspond easily to versions are. I need something that can handle looking at digests not tags.
-1. Tools like [keel](https://keel.sh/) need to work. Because we use floating tags, ensuring rollouts are not random is important. Tools like keel are used to help ensure we stay on a schedule and rotate at pods roughly in concert.
-1. We currently used Bottlerocket and Azure Linux in EKS and AKS respectively. Moving off of those AMIs is possible, but, I need a really good reason to. It would change things like node start-up time, security posture, and a lot more overall configuration.
+1. Floating tags are used. While :latest isn't used tags that correspond easily to versions are. I need something that can handle looking at digests not tags.
+1. Tools like [keel](https://keel.sh/) need to work. Because we use floating tags, ensuring rollouts are not random is important. Tools like keel are used to help ensure we stay on a schedule and rotate pods roughly in concert.
 1. We needed something that worked in our cloud/saas environments but also in customer environments for self-hosted without significant deviations/complexity.
 
 ## Previous Optimizations
 
-The primary previous optimization we had already made in this area were regional endpoints and registries. In AWS, we use ECR endpoints local to the vpc the nodes are in and pull from an ECR registry that is local to the region. In Azure, we use an ACR registry that lives in the same region as the AKS nodes. These (changes?), despite storing the same image duplicitively, was a big cost savings measure because of data transfer costs pulling from a centralized repo.
+The primary previous optimization we had already made in this area were regional endpoints and registries. In AWS, we use ECR endpoints local to the vpc the nodes are in and pull from an ECR registry that is local to the region. In Azure, we use an ACR registry that lives in the same region as the AKS nodes. These changes, despite storing the same image in duplicate, were a big cost savings measure because of data transfer costs pulling from a centralized repo.
 
 This can be implemented in one of two ways:
 
@@ -104,7 +103,7 @@ We have 2 different types of tooling available to us here:
 
 P2P Tooling ([DragonFly](https://d7y.io/), [Spegel](https://spegel.dev/), [Kraken](https://github.com/uber/kraken/)), and parallel pull tooling ([stargz](https://github.com/containerd/stargz-snapshotter)).
 
-For the P2P tooling, we have tools that fall into two camps: tools that modify the ContainerD config directly (Spegel and DragonFly) and tools that run node local container registries for optimized caching (Kraken). I ran into my first big issue at this point. Bottlerocket doesn't allow for configuration of those ContainerD settings[[1](https://github.com/spegel-org/spegel/issues/47)][[2](https://github.com/bottlerocket-os/bottlerocket/issues/1963)]. So onto Kraken. Kraken works by deploying a node local contianer cache that then uses the other nodes as peers and the upstream registry to optimize container pulls.
+For the P2P tooling, we have tools that fall into two camps: tools that modify the ContainerD config directly (Spegel and DragonFly) and tools that run node local container registries for optimized caching (Kraken). I ran into my first big issue at this point. Bottlerocket doesn't allow for configuration of those ContainerD settings[[1](https://github.com/spegel-org/spegel/issues/47)][[2](https://github.com/bottlerocket-os/bottlerocket/issues/1963)]. So onto Kraken. Kraken works by deploying a node local container cache that then uses the other nodes as peers and the upstream registry to optimize container pulls.
 
 However, we run into our second problem here. Spegel and Kraken both don't support floating tags very well. They both [recommend](https://spegel.dev/docs/guides/updating-latest-tag/) deploying something like Kyverno or k8s-digester to mutate pods from floating tags to digests. That's not a massive deal, but a little annoying. DragonFly gets around this by only operating at the digest layer. Rather than intercepting the whole image pull, it intercepts only the layer requests.
 
@@ -174,7 +173,7 @@ Kubelet metric doesn't break down the network calls from the decompression. [EC2
 
 The next improvement one can look at is the ability for parallel image pulls. Both [Azure](https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/container-image-pull-performance) and [AWS](https://aws.amazon.com/blogs/containers/introducing-seekable-oci-parallel-pull-mode-for-amazon-eks/) support seekable OCI parallel image pull.
 
-In Azure we were already using it because we were past 1.31. In AWS, however, [it was more complicated](https://aws.amazon.com/blogs/containers/introducing-seekable-oci-parallel-pull-mode-for-amazon-eks/). In order to support it [we needed to enable soci as the snapshotter](https://bottlerocket.dev/en/os/1.53.x/api/settings/container-runtime-plugins/) and then tune it for parallel pulls.
+In Azure we were already using it because we were past Kubernetes 1.31. In AWS, however, [it was more complicated](https://aws.amazon.com/blogs/containers/introducing-seekable-oci-parallel-pull-mode-for-amazon-eks/). In order to support it [we needed to enable soci as the snapshotter](https://bottlerocket.dev/en/os/1.53.x/api/settings/container-runtime-plugins/) and then tune it for parallel pulls.
 
 With Bottlerocket this wasn't terribly hard, however.
 
@@ -206,7 +205,7 @@ userData: |
     mode = "always"
 ```
 
-After enabling parallel image pulls we saw mixed a mixed bag (Parallel image pull was enabled on the 14th):
+After enabling parallel image pulls we saw a mixed bag (Parallel image pull was enabled on the 14th):
 
 ![Diagram showing p95 image pull times](../../images/aws-parallel-image-pulls-95.png)
 
@@ -232,7 +231,7 @@ After:
 
 ![P99 After](../../images/parallel-image-pulls-p99-after-azure.jpeg)
 
-There isn't a massive improvement
+There isn't a massive improvement.
 
 Here I learned that you need to push new images in order for it to take effect. After doing that we see improvements. Artifact Streaming was enabled on the 16th.
 
@@ -241,24 +240,24 @@ Here I learned that you need to push new images in order for it to take effect. 
 
 In both p99 and p95 we see fewer spikes and less randomness. Improvement, but not amazing.
 
-However, here is where I discoverd a better metric to measure and one that shows the impact.
+However, here is where I discovered a better metric to measure and one that shows the impact.
 
 ![Pod Start Azure](../../images/pod-start-time-azure.png)
 
-Here we see that pod image pull time can be long but because we are in parallel starting the container we all of a sudden get a much improved pod start time.
+Here we see that even when the image pull time is long, the pod start time is much improved, because the container can start while the rest of the image is still being pulled.
 
 #### SOCI Image Format
 
 There's a second part to the Seekable OCI format that allows for lazy loading. This is similar to Artifact Streaming for Azure, but enabled for AWS. In order to use the SOCI format you have to build images with indexes attached. This means you need to install the soci CLI in your build ENV and then run `soci convert` on the image. The instructions [are here](https://github.com/awslabs/soci-snapshotter/blob/main/docs/build.md)
 
-Besides installing the CLI, you also need to make sure the image is accessible to soci (it will not pull an image on its own), and you need to run it as root. You don't need to build as root (as long as you load the image into the containerd namespace that soci will have access too), and once you are done you can push with docker without sudo.
+Besides installing the CLI, you also need to make sure the image is accessible to soci (it will not pull an image on its own), and you need to run it as root. You don't need to build as root (as long as you load the image into the containerd namespace that soci will have access to), and once you are done you can push with docker without sudo.
 
-Psuedocode with it:
+Pseudocode with it:
 
 ```bash
 docker build . -t cool:tag
-sudo soci convert --namespace moby
-docker push cool:tag
+sudo soci convert --namespace moby cool:tag cool:tag-soci
+docker push cool:tag-soci
 ```
 
 Once this has been pushed any nodes with SOCI snapshotter installed can start lazy loading images. For us this took a few days to fully roll out. But after a few days we got some very promising results. (Soci images rolled out on the 20th)
@@ -270,14 +269,14 @@ Once this has been pushed any nodes with SOCI snapshotter installed can start la
 
 In conclusion, we tried a bunch of options:
 
-1. P2P Image pulling
+1. P2P Image Pulling (DragonFly and Kraken)
 1. Parallel Image Pulls
-1. Image Streaming
+1. Lazy Loading (Artifact Streaming on Azure, the SOCI image format on AWS)
 
 P2P Image Pulling ended up not working/solving the issue.
 
-Parallel image pulls helped some!
+Parallel image pulls helped some! On AWS they cut the p95 image pull time roughly in half.
 
-Image Streaming helped even more!
+Lazy loading helped even more!
 
-We ended up not seeing a signifcant decrease in the image pull time, but that's okay because the container start time went down which is what we actually care about. Note: I only measured to started rather than running because dealing with the application logic at boot is out of scope for this article.
+Image pull times alone didn't drop as dramatically as I'd hoped, but that's okay because the pod start time went down, which is what we actually care about. Note: I only measured until the container started rather than until it was running, because dealing with the application logic at boot is out of scope for this article.
