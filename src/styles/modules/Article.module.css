@@ -114,3 +114,14 @@
     border-top: 3px solid var(--tertiary-color);
     padding-top: 3rem;
 }
+
+.Article .Related {
+    margin-bottom: 3rem;
+    border-top: 3px solid var(--tertiary-color);
+    padding-top: 3rem;
+}
+
+.Article .RelatedCards {
+    display: flex;
+    flex-wrap: wrap;
+}

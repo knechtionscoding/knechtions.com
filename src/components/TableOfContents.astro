@@ -1,0 +1,15 @@
+---
+// "On this page": the article's h2 and h3 headings, linked to their anchors.
+import type { MarkdownHeading } from "astro";
+import classes from "../styles/modules/TableOfContents.module.css";
+interface Props { headings: MarkdownHeading[] }
+const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<nav class={classes.Toc} aria-labelledby="toc-heading">
+  <span id="toc-heading" class={classes.Heading}>On this page</span>
+  <ol>
+    {headings.map((h) => (
+      <li class:list={[{ [classes.Sub]: h.depth === 3 }]}><a href={`#${h.slug}`}>{h.text}</a></li>
+    ))}
+  </ol>
+</nav>

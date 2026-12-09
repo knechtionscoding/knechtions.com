@@ -61,3 +61,26 @@ export async function getMediumArticles(): Promise<CardData[]> {
     return [];
   }
 }
+
+// The articles that share the most categories and keywords with `article`,
+// newest first among equals, for "Keep reading".
+export function relatedArticles(article: Article, all: Article[], count = 2): Article[] {
+  const topics = (a: Article) => new Set([...a.data.categories, ...(a.data.keywords ?? [])].map((t) => t.toLowerCase()));
+  const mine = topics(article);
+  return all
+    .filter((other) => other.id !== article.id)
+    .map((other) => ({ other, shared: [...topics(other)].filter((t) => mine.has(t)).length }))
+    .sort((a, b) => b.shared - a.shared || b.other.data.date.getTime() - a.other.data.date.getTime())
+    .slice(0, count)
+    .map(({ other }) => other);
+}
+
+export function toCardData(article: Article): CardData {
+  return {
+    title: article.data.title,
+    category: article.data.categories[0] ?? "",
+    publishedAt: article.data.date,
+    link: article.slug,
+    readingTime: article.readingTime,
+  };
+}

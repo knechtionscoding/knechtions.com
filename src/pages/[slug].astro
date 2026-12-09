@@ -5,17 +5,24 @@ import { render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AuthorSnippet from "../components/AuthorSnippet.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import TableOfContents from "../components/TableOfContents.astro";
 import classes from "../styles/modules/Article.module.css";
-import { getArticles, type Article } from "../lib/articles";
+import { getArticles, relatedArticles, toCardData, type Article } from "../lib/articles";
 import { authorSchema, formatLongDate, siteMetadata } from "../lib/site";
 
 export async function getStaticPaths() {
   const articles = await getArticles();
-  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, related: relatedArticles(article, articles) },
+  }));
 }
 
-const { article } = Astro.props as { article: Article };
-const { Content } = await render(article);
+const { article, related } = Astro.props as { article: Article; related: Article[] };
+const { Content, headings } = await render(article);
+// Long articles (three or more sections) get an "On this page" list.
+const showToc = headings.filter((h) => h.depth === 2).length >= 3;
 const url = new URL(article.slug, siteMetadata.siteUrl).href;
 const tags = [...new Set([...article.data.categories, ...(article.data.keywords ?? [])])];
 const structuredData = {
@@ -45,10 +52,19 @@ const structuredData = {
         <span class={classes.ReadingTime}>{article.readingTime}</span>
       </div>
     </section>
+    {showToc && <TableOfContents headings={headings} />}
     <section class={classes.Body}>
       <div class:list={[classes.Content, "article-content"]}><Content /></div>
       {article.data.keywords?.map((keyword) => <span class={classes.Keyword}>{keyword}</span>)}
     </section>
+    {related.length > 0 && (
+      <section class={classes.Related} aria-labelledby="keep-reading">
+        <h3 id="keep-reading">Keep reading</h3>
+        <div class={classes.RelatedCards}>
+          {related.map((other) => <ArticleCard data={toCardData(other)} />)}
+        </div>
+      </section>
+    )}
     <section class={classes.Newsletter}>
       <h3>Enjoyed this? Subscribe for more.</h3>
       <NewsletterForm />
