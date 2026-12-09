@@ -9,4 +9,4 @@ We advise and deliver on:
 - Kubernetes Management and Scaling
 - CI/CD and Production Engineering
 
-Whether you need Architectural Design, Advice on Scaling Kubernetes or your Cloud Environment, SRE and Platform Team Scaling, and more.
+Whether you need architectural design, advice on scaling Kubernetes or your cloud environment, or help growing your SRE and platform teams, we can help.
