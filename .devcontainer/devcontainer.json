@@ -1,9 +1,10 @@
 {
   "name": "knechtions.com",
-  // The image's Node major matches .nvmrc; Renovate moves both in one PR. The image
+  // Tag <node major>-bookworm: the newest image build for that Node major. It
+  // matches .nvmrc; Renovate moves both in one PR. The image
   // ships nvm and post-create.sh installs whatever .nvmrc says, so the Codespace
   // runs the right Node even before a new image tag exists.
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
 
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {},
