@@ -13,7 +13,7 @@ const hand = contentImage(hero.image?.src);
   <Section anchor={Astro.props.sectionId} class={classes.HeroContainer}>
     {photo && (
       <div class={classes.heroImageCont}>
-        <Image src={photo} widths={[320, 640]} sizes="320px" alt={hero.heroPhoto.alt || "Profile Image"} class={classes.heroImage} loading="eager" />
+        <Image src={photo} widths={[320, 640]} sizes="320px" alt={hero.heroPhoto?.alt || "Profile Image"} class={classes.heroImage} loading="eager" />
       </div>
     )}
     <div class={classes.Hero}>
@@ -21,7 +21,7 @@ const hand = contentImage(hero.image?.src);
         {hero.intro && <span class={classes.ImagePrefix}>{hero.intro}</span>}
         {hand && (
           <Animate class={classes.Image} type="waving-hand" duration={2500} count={3}>
-            <Image src={hand} width={48} height={48} densities={[1, 2]} alt={hero.image.alt || "Intro Image"} loading="eager" />
+            <Image src={hand} width={48} height={48} densities={[1, 2]} alt={hero.image?.alt || "Intro Image"} loading="eager" />
           </Animate>
         )}
       </div>

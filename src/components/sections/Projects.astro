@@ -15,10 +15,10 @@ const visible = projects.projects.filter((p) => p.visible);
   <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
     <Slider class={classes.Projects}>
       {visible.map((p, index) => {
-        const image = contentImage(p.image.src);
+        const image = contentImage(p.image?.src);
         const img = image && (
           <Image src={image} widths={[400, 800]} sizes="400px" class:list={[project.ProjectImageWrapper, project.ProjectImage]}
-                 style="object-fit: cover" alt={p.image.alt || `Project ${p.title}`} />
+                 style="object-fit: cover" alt={p.image?.alt || `Project ${p.title}`} />
         );
         return (
           <Animate type="fadeUp" class:list={[project.Project, index % 2 === 0 && "project-reverse"]}>
@@ -35,7 +35,7 @@ const visible = projects.projects.filter((p) => p.visible);
                 ))}
               </div>
             </div>
-            {img && ("linkTo" in p.image && p.image.linkTo
+            {img && (p.image?.linkTo
               ? <a href={p.image.linkTo} target="_blank" rel="noopener noreferrer" aria-label="External Link">{img}</a>
               : img)}
           </Animate>

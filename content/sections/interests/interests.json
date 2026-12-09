@@ -1,25 +1,13 @@
 {
   "interests": [
     {
-      "label": "Cloud Engineering",
-      "image": {
-        "src": "../../images/joystick.png",
-        "alt": ""
-      }
+      "label": "Cloud Engineering"
     },
     {
-      "label": "Site Reliability Engineering",
-      "image": {
-        "src": "../../images/notebook.png",
-        "alt": ""
-      }
+      "label": "Site Reliability Engineering"
     },
     {
-      "label": "Production Engineering",
-      "image": {
-        "src": "../../images/nail-polish.png",
-        "alt": ""
-      }
+      "label": "Production Engineering"
     },
     {
       "label": "Cloud and Application Security",
@@ -29,18 +17,10 @@
       }
     },
     {
-      "label": "Observability",
-      "image": {
-        "src": "../../images/gem-stone.png",
-        "alt": ""
-      }
+      "label": "Observability"
     },
     {
-      "label": "Developer Experience",
-      "image": {
-        "src": "../../images/mobile-phone.png",
-        "alt": ""
-      }
+      "label": "Developer Experience"
     },
     {
       "label": "Kubernetes Management",

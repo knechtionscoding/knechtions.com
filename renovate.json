@@ -9,10 +9,9 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
-      "description": "Gatsby 5 declares engines.node <26. Hold Node until Gatsby allows the next major; .nvmrc and engines move together.",
+      "description": "Node: .nvmrc and engines move together in one PR.",
       "matchDepNames": ["node"],
-      "groupName": "Node.js",
-      "allowedVersions": "<26"
+      "groupName": "Node.js"
     },
     {
       "description": "Bun (packageManager and engines) changes the lockfile format and the Cloudflare Pages build: a person merges it.",

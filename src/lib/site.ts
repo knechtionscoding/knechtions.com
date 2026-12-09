@@ -1,14 +1,24 @@
 // Site data, read from the same content/ files the Gatsby theme used.
 import type { ImageMetadata } from "astro";
 import settings from "../../content/settings.json";
-import hero from "../../content/sections/hero/hero.json";
-import interests from "../../content/sections/interests/interests.json";
-import projects from "../../content/sections/projects/projects.json";
-import contact from "../../content/sections/contact/contact.json";
+import heroJson from "../../content/sections/hero/hero.json";
+import interestsJson from "../../content/sections/interests/interests.json";
+import projectsJson from "../../content/sections/projects/projects.json";
+import contactJson from "../../content/sections/contact/contact.json";
 
 export const siteMetadata = settings.siteMetadata;
 export const siteConfiguration = settings.siteConfiguration;
-export { hero, interests, projects, contact };
+
+// Images are optional everywhere in the section files, as they were in the theme.
+export interface ImageRef { src?: string; alt?: string; linkTo?: string }
+export const hero = heroJson as typeof heroJson & { heroPhoto?: ImageRef; image?: ImageRef };
+export const interests = interestsJson as Omit<typeof interestsJson, "interests"> & {
+  interests: { label: string; image?: ImageRef }[];
+};
+export const projects = projectsJson as Omit<typeof projectsJson, "projects"> & {
+  projects: (Omit<(typeof projectsJson)["projects"][number], "image"> & { image?: ImageRef })[];
+};
+export const contact = contactJson;
 
 // Content files point at images as "../../images/<file>". Resolve them by file name.
 // A missing file is skipped with a warning, as the Gatsby theme skipped it silently

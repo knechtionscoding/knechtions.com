@@ -14,10 +14,10 @@ const hasMore = initially < interests.interests.length;
   <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
     <div class={classes.Interests} id="interests">
       {interests.interests.map((interest, key) => {
-        const icon = contentImage(interest.image.src);
+        const icon = contentImage(interest.image?.src);
         return (
           <Animate class={classes.Interest} type="scaleIn" delay={key * 100} hidden={key >= initially} data-more={key >= initially ? "" : undefined}>
-            {icon && <Image src={icon} width={20} height={20} densities={[1, 2]} class={classes.Icon} alt={interest.image.alt || `Interest ${interest.label}`} />}{" "}
+            {icon && <Image src={icon} width={20} height={20} densities={[1, 2]} class={classes.Icon} alt={interest.image?.alt || `Interest ${interest.label}`} />}{" "}
             {interest.label}
           </Animate>
         );
