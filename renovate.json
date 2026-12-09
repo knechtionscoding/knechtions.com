@@ -6,12 +6,22 @@
     "schedule:weekly"
   ],
   "rangeStrategy": "bump",
+  "customManagers": [
+    {
+      "description": "The dev container image tag <node major>-bookworm, found by pattern so the Node.js group always sees it.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.devcontainer/devcontainer\\.json$/"],
+      "matchStrings": ["(?<depName>mcr\\.microsoft\\.com/devcontainers/javascript-node):(?<currentValue>\\d+-bookworm)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "labels": ["dependencies"],
   "packageRules": [
     {
       "description": "Node: .nvmrc, package.json engines and the dev container image (rule below) move together in one PR.",
       "matchDepNames": ["node"],
-      "groupName": "Node.js"
+      "groupName": "Node.js",
+      "rangeStrategy": "replace"
     },
     {
       "description": "Bun (packageManager and engines) changes the lockfile format and the Cloudflare Pages build: a person merges it.",
@@ -38,10 +48,16 @@
       "automerge": true
     },
     {
-      "description": "The dev container image tag 1-<node>-bookworm carries the Node major: read it as the version, even (LTS) majors only, so only tags that exist are proposed.",
+      "description": "The custom manager above owns the dev container image, so the built-in manager doesn't update it a second time.",
+      "matchManagers": ["devcontainer"],
       "matchDepNames": ["mcr.microsoft.com/devcontainers/javascript-node"],
-      "versioning": "regex:^1-(?<major>\\d+)-bookworm$",
-      "allowedVersions": "/^1-\\d*[02468]-bookworm$/"
+      "enabled": false
+    },
+    {
+      "description": "The image tag <node major>-bookworm is read as the Node major, even (LTS) majors only, so only tags that exist are proposed.",
+      "matchDepNames": ["mcr.microsoft.com/devcontainers/javascript-node"],
+      "versioning": "regex:^(?<major>\\d+)-bookworm$",
+      "allowedVersions": "/^\\d*[02468]-bookworm$/"
     },
     {
       "description": "A new Node major in the dev container image ships in the same Node.js PR as .nvmrc and engines, reviewed by a person.",
