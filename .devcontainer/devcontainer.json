@@ -17,7 +17,8 @@
     "memory": "8gb"
   },
 
-  // Installs Bun at the version in package.json "packageManager", then bun install.
+  // Installs Bun at the version in package.json "packageManager", runs bun install,
+  // and installs the gh stack extension.
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 
   "forwardPorts": [8000, 9000],
