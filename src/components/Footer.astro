@@ -5,10 +5,10 @@ import { pageLink, siteConfiguration } from "../lib/site";
 ---
 <footer class:list={[classes.Footer, "site-footer"]}>
   <div class={classes.ContentWrapper}>
-    <a href="/" aria-label="home"><Logo fontSize="1.5rem" class="footer-ink" /></a>
+    <a href="/" aria-label="home" data-astro-prefetch><Logo fontSize="1.5rem" class="footer-ink" /></a>
     <div class={classes.Links}>
       {siteConfiguration.navigation.footer.map((link) => (
-        <a href={pageLink(link.url)} aria-label={link.label} class="footer-ink">{link.label}</a>
+        <a href={pageLink(link.url)} aria-label={link.label} class="footer-ink" data-astro-prefetch>{link.label}</a>
       ))}
     </div>
   </div>

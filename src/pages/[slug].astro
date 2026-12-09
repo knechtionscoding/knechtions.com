@@ -20,7 +20,7 @@ const { Content } = await render(article);
 <BaseLayout title={article.data.title} description={article.data.description} useTitleTemplate>
   <article class={classes.Article}>
     <div class={classes.Breadcrumb}>
-      <a href="/blog/" title="Back To All Articles"><span class={classes.BackArrow}>&#10094;</span>All Articles</a>
+      <a href="/blog/" title="Back To All Articles" data-astro-prefetch><span class={classes.BackArrow}>&#10094;</span>All Articles</a>
     </div>
     <section class={classes.Header}>
       <span class={classes.Category}>{article.data.categories.join(" / ")}</span>

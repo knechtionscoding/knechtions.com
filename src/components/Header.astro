@@ -7,9 +7,9 @@ const { header, ctaButton } = siteConfiguration.navigation;
 ---
 <header class={classes.Header} id="site-header" data-blurred-class={classes.Blurred}>
   <Animate class={classes.ContentWrapper} type="fadeDown">
-    <a href="/" aria-label="home"><Logo fontSize="2rem" /></a>
+    <a href="/" aria-label="home" data-astro-prefetch><Logo fontSize="2rem" /></a>
     <nav class:list={[classes.TopNavigationBar, "nav-desktop"]}>
-      {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink}>{link.label}</a>)}
+      {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink} data-astro-prefetch>{link.label}</a>)}
       {ctaButton?.url && ctaButton?.label && (
         <a href={ctaButton.url} target={ctaButton.openNewTab ? "_blank" : undefined} rel="noopener noreferrer" class={classes.CtaButton}>{ctaButton.label}</a>
       )}
@@ -20,7 +20,7 @@ const { header, ctaButton } = siteConfiguration.navigation;
       </div>
       <div class={classes.SideBarWrapper} data-sidebar aria-hidden="true" tabindex="-1">
         <nav class={classes.SideNavigationBar}>
-          {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink} data-close>{link.label}</a>)}
+          {header.map((link) => <a href={pageLink(link.url)} class={classes.NavLink} data-astro-prefetch data-close>{link.label}</a>)}
           {ctaButton?.url && ctaButton?.label && (
             <a href={ctaButton.url} target={ctaButton.openNewTab ? "_blank" : undefined} rel="noopener noreferrer" class={classes.CtaButton} data-close>{ctaButton.label}</a>
           )}

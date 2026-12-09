@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import readingTime from "reading-time";
 import { siteMetadata } from "./site";
 
 export type Article = CollectionEntry<"articles"> & { readingTime: string; slug: string };
@@ -11,9 +10,16 @@ export async function getArticles(): Promise<Article[]> {
     .map((entry) => ({
       ...entry,
       slug: `/${entry.id}/`,
-      readingTime: readingTime(entry.body ?? "").text,
+      readingTime: readingTime(entry.body ?? ""),
     }))
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
+
+// "N min read" at 200 words a minute, rounded up: the same text the
+// reading-time package gave, for the Latin-script text this site has.
+export function readingTime(text: string): string {
+  const words = text.split(/[ \n\r\t]+/).filter(Boolean).length;
+  return `${Math.ceil(Number((words / 200).toFixed(2)))} min read`;
 }
 
 export interface CardData {
