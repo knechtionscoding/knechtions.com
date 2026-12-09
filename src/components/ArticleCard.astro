@@ -6,7 +6,7 @@ interface Props { data: CardData; showBanner?: boolean; [key: string]: unknown }
 const { data, showBanner = false, ...rest } = Astro.props;
 const external = isExternal(data.link);
 ---
-<a href={data.link} title={data.title} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} {...rest}>
+<a href={data.link} title={data.title} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} data-astro-prefetch={external ? undefined : ""} {...rest}>
   <article class:list={[classes.Card, "article-card"]}>
     {showBanner && <div class={classes.Banner}></div>}
     <div class={classes.DescriptionWrapper}>

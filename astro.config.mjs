@@ -15,6 +15,9 @@ export default defineConfig({
   // Gatsby served and linked every page with a trailing slash (/blog/).
   trailingSlash: "always",
   integrations: [sitemap(), utmLinks()],
+  // Links marked data-astro-prefetch (articles and site navigation, never the
+  // PDFs or external links) start loading their page on hover or focus.
+  prefetch: { defaultStrategy: "hover" },
   markdown: {
     // The remark/rehype pipeline, like gatsby-transformer-remark: GFM on,
     // no smart quotes, and image titles rendered as captions.
