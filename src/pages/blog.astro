@@ -42,6 +42,8 @@ const options = [...counts.entries()].sort((a, b) => b[1] - a[1]);
 
 <script is:inline define:vars={{ ARTICLES_PER_PAGE }}>
   // Filter by any selected category, nine articles at first, six more per "Load More".
+  // ?category=X (repeatable) preselects categories and follows the selection,
+  // so a filtered list can be linked to, as the homepage's Areas of Focus do.
   const options = Array.from(document.querySelectorAll("[data-category]"));
   const cards = Array.from(document.querySelectorAll("#listing > a"));
   const loadMore = document.getElementById("load-more");
@@ -57,11 +59,22 @@ const options = [...counts.entries()].sort((a, b) => b[1] - a[1]);
     loadMore.hidden = matching.length <= shown;
   }
 
+  function setSelected(option, on) {
+    const label = option.dataset.category;
+    on ? selected.add(label) : selected.delete(label);
+    option.classList.toggle(option.dataset.selectedClass, on);
+  }
+
+  const fromUrl = new URLSearchParams(location.search).getAll("category");
+  options.forEach((option) => { if (fromUrl.includes(option.dataset.category)) setSelected(option, true); });
+
   options.forEach((option) => {
     const toggle = () => {
-      const label = option.dataset.category;
-      selected.has(label) ? selected.delete(label) : selected.add(label);
-      option.classList.toggle(option.dataset.selectedClass, selected.has(label));
+      setSelected(option, !selected.has(option.dataset.category));
+      const url = new URL(location.href);
+      url.searchParams.delete("category");
+      selected.forEach((label) => url.searchParams.append("category", label));
+      history.replaceState(null, "", url);
       render();
     };
     option.addEventListener("click", toggle);

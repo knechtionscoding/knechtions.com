@@ -4,21 +4,33 @@ import Animate from "../Animate.astro";
 import Section from "../Section.astro";
 import Button from "../Button.astro";
 import { contentImage, interests } from "../../lib/site";
+import { getArticles } from "../../lib/articles";
 import classes from "../../styles/modules/InterestsSection.module.css";
 interface Props { sectionId: string; heading: string }
 const showButton = interests.button.visible !== false;
 const initially = showButton ? (interests.button.initiallyShownInterests ?? 5) : interests.interests.length;
 const hasMore = initially < interests.interests.length;
+// A card links to its blog category only while some article is in it, so it
+// never leads to an empty list.
+const categories = new Set((await getArticles()).flatMap((a) => a.data.categories));
+for (const { label, blogCategory } of interests.interests) {
+  if (blogCategory && !categories.has(blogCategory)) console.warn(`[interests] No article in category "${blogCategory}", so "${label}" is not linked.`);
+}
 ---
 <Animate type="fadeUp">
   <Section anchor={Astro.props.sectionId} heading={Astro.props.heading}>
     <div class={classes.Interests} id="interests">
       {interests.interests.map((interest, key) => {
         const icon = contentImage(interest.image?.src);
+        const category = interest.blogCategory && categories.has(interest.blogCategory) ? interest.blogCategory : undefined;
         return (
-          <Animate class={classes.Interest} type="scaleIn" delay={key * 100} hidden={key >= initially} data-more={key >= initially ? "" : undefined}>
+          <Animate class:list={[classes.Interest, { [classes.Linked]: category }]} type="scaleIn" delay={key * 100} hidden={key >= initially} data-more={key >= initially ? "" : undefined}>
             {icon && <Image src={icon} width={20} height={20} densities={[1, 2]} class={classes.Icon} alt={interest.image?.alt || `Interest ${interest.label}`} />}{" "}
-            {interest.label}
+            {category ? (
+              <a href={`/blog/?category=${encodeURIComponent(category)}`} title={`Articles about ${category}`} data-astro-prefetch>
+                {interest.label}<span class={classes.Arrow} aria-hidden="true">→</span>
+              </a>
+            ) : interest.label}
           </Animate>
         );
       })}
