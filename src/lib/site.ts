@@ -13,7 +13,8 @@ export const siteConfiguration = settings.siteConfiguration;
 export interface ImageRef { src?: string; alt?: string; linkTo?: string }
 export const hero = heroJson as typeof heroJson & { heroPhoto?: ImageRef; image?: ImageRef };
 export const interests = interestsJson as Omit<typeof interestsJson, "interests"> & {
-  interests: { label: string; image?: ImageRef }[];
+  // blogCategory: a blog category; the card then links to /blog/ filtered to it.
+  interests: { label: string; image?: ImageRef; blogCategory?: string }[];
 };
 export const projects = projectsJson as Omit<typeof projectsJson, "projects"> & {
   projects: (Omit<(typeof projectsJson)["projects"][number], "image"> & { image?: ImageRef })[];

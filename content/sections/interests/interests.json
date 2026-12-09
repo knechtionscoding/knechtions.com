@@ -1,7 +1,8 @@
 {
   "interests": [
     {
-      "label": "Cloud Engineering"
+      "label": "Cloud Engineering",
+      "blogCategory": "Cloud"
     },
     {
       "label": "Site Reliability Engineering"
@@ -13,13 +14,15 @@
       "label": "Cloud and Application Security"
     },
     {
-      "label": "Observability"
+      "label": "Observability",
+      "blogCategory": "Observability"
     },
     {
       "label": "Developer Experience"
     },
     {
-      "label": "Kubernetes Management"
+      "label": "Kubernetes Management",
+      "blogCategory": "Kubernetes"
     }
   ],
   "button": {

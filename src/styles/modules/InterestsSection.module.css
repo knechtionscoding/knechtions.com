@@ -8,11 +8,14 @@
 
 .Interest {
     width: 17.5rem;
-    height: 3rem;
+    /* min-height, not height: a label that wraps to two lines grows the card
+       instead of spilling over its border. */
+    min-height: 3rem;
     display: inline-flex;
     justify-content: flex-start;
     align-items: center;
-    padding: 1rem;
+    padding: 0.5rem 1rem;
+    line-height: 1.3;
     border: 0.125rem solid var(--primary-color);
     border-radius: var(--border-radius);
     background: var(--card-background-color);
@@ -20,6 +23,41 @@
 
 .Interests button {
     max-width: 17.5rem;
+}
+
+/* A linked card: the link stretches over the whole card. */
+.Interest.Linked {
+    position: relative;
+    transition: box-shadow 0.3s ease-out;
+}
+
+.Interest.Linked:hover,
+.Interest.Linked:focus-within {
+    box-shadow: 0 5px 15px var(--box-shadow-hover-color);
+}
+
+.Interest.Linked a {
+    flex-grow: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: inherit;
+}
+
+.Interest.Linked a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--border-radius);
+}
+
+.Interest .Arrow {
+    margin-left: 0.5rem;
+    transition: transform 0.2s ease-out;
+}
+
+.Interest.Linked:hover .Arrow {
+    transform: translateX(0.25rem);
 }
 
 .Interest .Icon {
