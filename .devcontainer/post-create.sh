@@ -14,4 +14,11 @@ npm install --global "bun@${BUN_VERSION}"
 
 bun install --frozen-lockfile
 
+# gh stack, for stacked pull requests (see CLAUDE.md). gh authenticates with the
+# Codespace's GITHUB_TOKEN; a failure here should not stop the rest of the setup.
+if ! gh extension list 2>/dev/null | grep -q "github/gh-stack"; then
+  gh extension install github/gh-stack \
+    || echo "warning: gh stack not installed; run: gh extension install github/gh-stack"
+fi
+
 echo "Ready: bun run develop  (http://localhost:8000)"
